@@ -1,0 +1,8 @@
+HANDOFF.md
+ЖУРНАЛ.md
+бриф-*.md
+план-волны.md
+mockup/отчёт*.md
+.handoff-mode
+node_modules/
+*.log

@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Kosmosky Advent Calendar</title>
+<style>
+:root{
+  --ink:#17363B; --muted:#4F6B70; --bg:#F4F8F8; --scene:#E1EFF0; --line:#C3DBDD;
+  --acc:#0B7F7A; --acc2:#096A66; --gold:#E0A83A;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.5 "Avenir Next","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
+.page{max-width:1060px;margin:0 auto;padding:16px 16px 28px;display:grid;gap:16px;
+  grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "scene" "foot"}
+.head{grid-area:head}
+.foot{grid-area:foot;color:var(--muted)}
+h1{margin:0 0 10px;font-size:clamp(26px,4vw,34px);line-height:1.15;font-weight:700;letter-spacing:-.01em}
+.lead{margin:0 0 4px;font-size:18px;line-height:1.4}
+.sub{margin:0;color:var(--muted)}
+.hint{margin:14px 0 0;color:var(--acc);font-weight:600}
+.foot p{margin:0}
+.dbg{margin-top:6px!important;font-size:13px}
+
+.scene{grid-area:scene;width:100%;max-width:560px;margin:0 auto;border:1px solid var(--line);border-radius:12px;
+  overflow:hidden;background:var(--scene);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.scene svg{display:block;width:100%;height:auto}
+
+@media (min-width:860px){
+  .page{grid-template-columns:minmax(240px,340px) minmax(0,620px);grid-template-rows:auto auto 1fr;
+    grid-template-areas:"head scene" "foot scene" ". scene";column-gap:48px;justify-content:center;padding:24px;align-items:start}
+  .scene{justify-self:start;max-width:none;margin:0;width:max(320px,min(100%,calc((100vh - 48px) * .7317)))}
+  .foot{align-self:start}
+  .foot p:first-child{margin-top:-4px}
+}
+
+/* сцена */
+.box,.orn{cursor:pointer;outline:none}
+.hit{pointer-events:all}
+.ring{fill:none;stroke:var(--acc);stroke-width:2;stroke-dasharray:5 4;opacity:0}
+.box:focus-visible .ring{opacity:1}
+.bx,.sw,.hop,.lid,.spark{transform-box:fill-box}
+.bx{transform-origin:50% 100%}
+.sw{transform-origin:50% 0}
+.lid{transform-origin:50% 100%}
+.spark{transform-origin:50% 50%}
+.inner{display:none}
+.box.open .inner{display:inline}
+.box.open .lid{transform:translate(var(--lx),-3px) rotate(14deg)}
+.box.popping .lid{animation:lidfly .75s cubic-bezier(.2,.7,.3,1)}
+.box.today:not(.open) .bx{animation:wobble 6.5s ease-in-out 1.2s infinite}
+.box.today .spark{animation:twinkle 2.6s ease-in-out infinite}
+.box.open .spark{display:none}
+.flake{animation:drift 7s ease-in-out infinite alternate}
+@media (hover:hover){
+  .hop{transition:transform .18s ease-out}
+  .box.today:not(.open):hover .hop{transform:translateY(-6px)}
+  .box:not(.open):hover .bx{filter:brightness(1.05)}
+}
+@keyframes wobble{
+  0%,86%,100%{transform:rotate(0)}
+  88%{transform:rotate(-3deg)}
+  91%{transform:rotate(3deg)}
+  94%{transform:rotate(-2deg)}
+  97%{transform:rotate(1deg)}
+}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(.4)}50%{opacity:1;transform:scale(1.1)}}
+@keyframes lidfly{
+  0%{transform:none}
+  40%{transform:translate(calc(var(--lx) * .4),-70px) rotate(-12deg)}
+  100%{transform:translate(var(--lx),-3px) rotate(14deg)}
+}
+@keyframes drift{from{transform:translateY(0)}to{transform:translateY(16px)}}
+
+/* окно подарка */
+.overlay{position:fixed;inset:0;background:rgba(23,54,59,.55);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+.overlay[hidden]{display:none}
+.dialog{width:min(100%,420px);max-height:100%;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;outline:none}
+.d-label{margin:0 0 4px;color:var(--muted);font-size:14px}
+.dialog h2{margin:0 0 6px;font-size:22px;line-height:1.25}
+.d-desc{margin:0 0 16px}
+.d-codelabel{margin:0 0 6px;color:var(--muted);font-size:14px}
+.d-code{display:flex;gap:8px;flex-wrap:wrap}
+.d-code code{flex:1 1 150px;min-width:0;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:10px 12px;
+  font:600 18px/1.3 ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.06em;-webkit-user-select:all;user-select:all;overflow-wrap:anywhere}
+.btn{font:inherit;font-weight:600;border-radius:6px;padding:10px 16px;cursor:pointer;text-decoration:none;text-align:center;
+  border:1px solid var(--acc);background:#fff;color:var(--acc);touch-action:manipulation}
+.btn.primary{background:var(--acc);color:#fff}
+.btn:hover{background:#E6F4F3}
+.btn.primary:hover{background:var(--acc2)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible,.d-code code:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.d-msg{margin:8px 0 0;color:var(--muted);font-size:14px}
+.d-msg:empty{display:none}
+.d-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.d-actions .btn{flex:1 1 130px}
+
+.toast{position:fixed;left:50%;bottom:16px;transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:20;
+  width:max-content;max-width:min(92vw,420px);background:var(--ink);color:#fff;border-radius:6px;padding:10px 16px;text-align:center;
+  transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+noscript{display:block;padding:16px}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .box.today .spark{opacity:1}
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="head">
+    <h1 id="title"></h1>
+    <p class="lead" id="lead"></p>
+    <p class="sub" id="sub"></p>
+    <p class="hint" id="hint" hidden></p>
+  </header>
+  <section class="scene"><svg id="svg" viewBox="0 0 600 820" role="group"></svg></section>
+  <footer class="foot">
+    <p id="foot"></p>
+    <p class="dbg" id="dbg" hidden></p>
+  </footer>
+</main>
+<noscript>The calendar needs JavaScript.</noscript>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dTitle" tabindex="-1">
+    <p class="d-label" id="dLabel"></p>
+    <h2 id="dTitle"></h2>
+    <p class="d-desc" id="dDesc"></p>
+    <p class="d-codelabel" id="dCodeLabel"></p>
+    <div class="d-code"><code id="dCode"></code><button type="button" class="btn primary" id="dCopy"></button></div>
+    <p class="d-msg" id="dMsg" role="status"></p>
+    <div class="d-actions"><a class="btn" id="dShop" target="_blank" rel="noopener"></a><button type="button" class="btn" id="dClose"></button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+'use strict';
+
+/* ===== НАСТРОЙКИ / SETTINGS ===== */
+/* Gifts, codes and texts are edited here. The rest of the code does not need to change. */
+var SHOP_URL = 'https://en.kosmosky.com';
+
+/* Gifts: date, title, one-line description, code. Codes are placeholders for now. */
+var GIFTS = [
+  { date: '2026-12-14', title: '5% off everything',                         desc: 'Works on any order in the shop.',                          code: 'KOSMOEN14' },
+  { date: '2026-12-15', title: 'Free shipping',                             desc: 'We ship your order at no extra cost.',                     code: 'KOSMOEN15' },
+  { date: '2026-12-16', title: 'A carry case with your steel tongue drum',  desc: 'A case goes into your order with any steel tongue drum.',  code: 'KOSMOEN16' },
+  { date: '2026-12-17', title: '10% off accessories',                       desc: 'Applies to every accessory for our instruments.',          code: 'KOSMOEN17' },
+  { date: '2026-12-18', title: 'A rhythm lesson as a gift',                 desc: 'A rhythm lesson comes free with any order.',               code: 'KOSMOEN18' },
+  { date: '2026-12-19', title: "15% off Alex Kseno's course",               desc: "Applies to Alex Kseno's course.",                          code: 'KOSMOEN19' },
+  { date: '2026-12-20', title: 'Mallets free with your order',              desc: 'We add a pair of mallets to any order.',                   code: 'KOSMOEN20' },
+  { date: '2026-12-21', title: '7% off everything',                         desc: 'Works on the whole order.',                                code: 'KOSMOEN21' },
+  { date: '2026-12-22', title: 'A book of sheet music as a gift',           desc: 'A book of sheet music goes into your order.',              code: 'KOSMOEN22' },
+  { date: '2026-12-23', title: 'Second accessory at half price',            desc: 'Take two accessories and the second costs half as much.',  code: 'KOSMOEN23' },
+  { date: '2026-12-24', title: '10% off handpans',                          desc: 'Applies to every handpan in the shop.',                    code: 'KOSMOEN24' },
+  { date: '2026-12-25', title: 'A stand free with your order',              desc: 'We add a stand to any order.',                             code: 'KOSMOEN25' },
+  { date: '2026-12-26', title: 'Free shipping',                             desc: 'We ship your order at no extra cost.',                     code: 'KOSMOEN26' },
+  { date: '2026-12-27', title: '8% off everything',                         desc: 'Works on the whole order.',                                code: 'KOSMOEN27' },
+  { date: '2026-12-28', title: 'Free gift wrapping',                        desc: 'We wrap your order as a gift at no charge.',               code: 'KOSMOEN28' },
+  { date: '2026-12-29', title: '12% off steel tongue drums',                desc: 'Applies to every steel tongue drum in the shop.',          code: 'KOSMOEN29' },
+  { date: '2026-12-30', title: 'Two gifts: a case and mallets',             desc: 'We add both a case and mallets to any order.',             code: 'KOSMOEN30' },
+  { date: '2026-12-31', title: 'Grand prize: 15% off everything',           desc: 'A discount on the whole order on the last day.',           code: 'KOSMOEN31' }
+];
+
+/* Easter eggs: three tree ornaments with a secret, opened by a triple click or tap. */
+var EGGS = [
+  { title: 'A secret +5% on top of any discount', desc: 'We add 5% to any discount you already have.', code: 'KOSMOENSEC5' },
+  { title: 'A surprise gift in your parcel',      desc: 'We will put a surprise into your parcel.',    code: 'KOSMOENSURPRISE' },
+  { title: 'A free lesson',                       desc: 'The lesson is yours at no charge.',           code: 'KOSMOENLESSON' }
+];
+
+/* Page texts. {date} is filled in automatically. */
+var TEXT = {
+  pageTitle:   'Kosmosky Advent Calendar',
+  sceneLabel:  'A tree with gift boxes',
+  leadBefore:  'The calendar opens on {date}.',
+  subBefore:   'The boxes are already under the tree, but they stay closed for now.',
+  leadActive:  "A new gift appears under the tree every day. We won't tell you which box is today's.",
+  subActive:   'Today is {date}.',
+  leadAfter:   'Thank you, see you next year.',
+  subAfter:    'The calendar ended on {date}. All the boxes are open.',
+  hint:        "Find today's gift under the tree",
+  foot:        'There is more hiding on the tree than tinsel',
+  dbg:         'Date for testing: {date}',
+  toastBefore: 'The calendar opens on {date}',
+  toastPast:   'This gift is already gone',
+  toastFuture: 'Too early, come back on {date}',
+  toastAfter:  'Thank you, see you next year',
+  boxLabel:    'Gift box',
+  boxEmpty:    'Empty box',
+  giftFor:     'Gift for {date}',
+  eggLabel:    'Secret ornament',
+  codeLabel:   'Promo code',
+  copy:        'Copy',
+  copied:      'Copied',
+  copyFail:    'Could not copy. Select the code and copy it by hand.',
+  shop:        'Go to the shop',
+  close:       'Close',
+  dateFmt:     '{m} {d}',
+  months: ['January','February','March','April','May','June','July','August','September','October','November','December']
+};
+/* ===== КОНЕЦ НАСТРОЕК / END SETTINGS ===== */
+
+/* Какая коробка (слева направо, сверху вниз) прячет какой подарок из списка GIFTS (номер с нуля). Порядок фиксированный. */
+var SLOT_GIFT = [9,3,17,0,12,5, 7,14,1,10,4,16, 2,13,8,6,15,11];
+
+/* Расположение коробок: x, y (низ коробки), ширина, коэффициент высоты, цвет, узор, поперечная лента. */
+var BOXES = [
+  [58,600,68,.9,0,1,0],  [148,600,74,1.0,1,0,1], [236,600,70,.85,6,2,0], [366,600,76,1.05,2,0,1], [456,600,68,.9,3,1,0],  [542,600,72,1.0,5,0,0],
+  [52,700,76,.9,4,0,1],  [150,700,70,1.1,0,2,0], [230,700,80,.85,5,1,1], [330,700,74,1.0,6,0,1],  [412,700,78,.9,1,1,0],  [510,700,72,1.05,2,2,0],
+  [56,800,86,.85,3,2,1], [150,800,80,1.0,0,0,0], [245,800,90,.8,1,1,1],  [345,800,82,1.0,6,0,0],  [445,800,88,.9,4,2,1],  [540,800,84,1.0,2,1,0]
+];
+var PAL = [
+  { b:'#1E9C93', l:'#16847C', r:'#FFFFFF' },
+  { b:'#2C4A6E', l:'#223B58', r:'#F0C25A' },
+  { b:'#E0A83A', l:'#C98F25', r:'#FFFFFF' },
+  { b:'#8ED1C4', l:'#6FBBAD', r:'#2C4A6E' },
+  { b:'#5C7A8C', l:'#486476', r:'#F0C25A' },
+  { b:'#A8405A', l:'#8E3149', r:'#FFFFFF' },
+  { b:'#FFFFFF', l:'#E8F0F1', r:'#1E9C93' }
+];
+/* Ёлочные игрушки: x, y, цвет, номер пасхалки (если есть). */
+var ORNS = [
+  [300,135,'#E0A83A'], [268,190,'#1E9C93'], [336,202,'#A8405A',0],
+  [270,262,'#F2F5F5'], [340,270,'#E0A83A'], [232,305,'#8ED1C4'], [302,300,'#A8405A'], [378,310,'#1E9C93'],
+  [262,360,'#1E9C93'], [336,368,'#E0A83A'], [212,405,'#F2F5F5',1], [298,408,'#A8405A'], [386,402,'#8ED1C4'], [432,426,'#E0A83A'],
+  [240,466,'#A8405A'], [322,478,'#F2F5F5'], [392,468,'#1E9C93'], [178,494,'#E0A83A'], [268,496,'#8ED1C4'], [340,494,'#A8405A'], [430,490,'#F2F5F5',2]
+];
+var TIERS = [ [84,230,170,'#2F8A74'], [170,332,262,'#277A67'], [262,440,354,'#1F6A5A'], [360,545,452,'#185A4D'] ];
+var FLAKES = [[40,60],[120,30],[200,110],[470,50],[540,120],[90,200],[520,230],[60,320],[560,340],[130,430],[490,420],[30,480],[570,480],[300,20]];
+
+var NS = 'http://www.w3.org/2000/svg';
+var RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+function $(id) { return document.getElementById(id); }
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+/* Дата: часы посетителя; ?day=ГГГГ-ММ-ДД подменяет её для проверки. */
+var fm = /[?&]day=(\d{4}-\d{2}-\d{2})(?:[&#]|$)/.exec(location.search);
+var FORCED = (fm && !isNaN(Date.parse(fm[1]))) ? fm[1] : null;
+function todayKey() {
+  if (FORCED) return FORCED;
+  var d = new Date();
+  return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+}
+var dates = GIFTS.map(function (g) { return g.date; }).sort();
+var FIRST = dates[0], LAST = dates[dates.length - 1];
+function phase(key) { return key < FIRST ? 'before' : (key > LAST ? 'after' : 'active'); }
+function dateLabel(iso) {
+  return TEXT.dateFmt.replace('{d}', +iso.slice(8, 10)).replace('{m}', TEXT.months[+iso.slice(5, 7) - 1]);
+}
+function tpl(s, date) { return s.replace('{date}', date); }
+
+/* ---------- рисунок ---------- */
+function starPath(cx, cy, ro, ri) {
+  var d = '';
+  for (var i = 0; i < 10; i++) {
+    var a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? ri : ro;
+    d += (i ? 'L' : 'M') + (cx + Math.cos(a) * r).toFixed(1) + ' ' + (cy + Math.sin(a) * r).toFixed(1);
+  }
+  return d + 'Z';
+}
+function tierShape(t) {
+  var top = t[0], bot = t[1], w = t[2], cx = 300, hw = w / 2, h = bot - top, n = Math.max(3, Math.round(w / 70)), step = w / n;
+  var d = 'M' + cx + ' ' + top + ' C' + (cx + hw * .15) + ' ' + (top + h * .35) + ' ' + (cx + hw * .75) + ' ' + (bot - h * .3) + ' ' + (cx + hw) + ' ' + (bot - 6);
+  var scal = 'M' + (cx + hw) + ' ' + (bot - 6);
+  for (var i = 0; i < n; i++) {
+    var x1 = cx + hw - step * i, x2 = x1 - step, q = ' Q' + ((x1 + x2) / 2) + ' ' + (bot + 14) + ' ' + x2 + ' ' + (bot - 6);
+    d += q; scal += q;
+  }
+  d += ' C' + (cx - hw * .75) + ' ' + (bot - h * .3) + ' ' + (cx - hw * .15) + ' ' + (top + h * .35) + ' ' + cx + ' ' + top + 'Z';
+  return '<path d="' + d + '" fill="' + t[3] + '"/><path d="' + scal + '" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".92"/>';
+}
+function decorSvg() {
+  var s = '<rect width="600" height="820" fill="#E1EFF0"/>';
+  FLAKES.forEach(function (f, i) {
+    s += '<circle class="flake" cx="' + f[0] + '" cy="' + f[1] + '" r="' + (2 + (i % 3)) + '" fill="#fff" style="animation-duration:' + (5 + i % 5) + 's;animation-delay:-' + i + 's"/>';
+  });
+  s += '<rect x="284" y="500" width="32" height="76" fill="#6B5242"/>';
+  for (var i = TIERS.length - 1; i >= 0; i--) s += tierShape(TIERS[i]);
+  var gl = [['M253 166 Q300 190 347 166'], ['M216 276 Q300 306 384 276'], ['M172 388 Q300 424 428 388'], ['M150 482 Q300 526 450 482']];
+  gl.forEach(function (g) {
+    s += '<path d="' + g[0] + '" fill="none" stroke="#F0C25A" stroke-width="3" stroke-linecap="round"/>' +
+         '<path d="' + g[0] + '" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="1 7" stroke-linecap="round"/>';
+  });
+  s += '<path d="' + starPath(300, 50, 24, 10) + '" fill="#F0C25A" stroke="#C98F25" stroke-width="1.5" stroke-linejoin="round"/>';
+  s += '<path d="M0 566 Q90 552 190 560 T400 558 T600 556 V820 H0Z" fill="#fff" stroke="#CFE2E4" stroke-width="1"/>';
+  return s;
+}
+function ornSvg(o) {
+  var r = 14;
+  return '<g class="orn" transform="translate(' + o[0] + ' ' + o[1] + ')" data-egg="' + (o.length > 3 ? o[3] : '') + '">' +
+    '<circle r="' + (r + 12) + '" fill="#fff" fill-opacity="0"/>' +
+    '<g class="sw"><line x1="0" y1="' + (-r - 16) + '" x2="0" y2="' + (-r - 2) + '" stroke="#C9D8D9" stroke-width="1"/>' +
+    '<rect x="-4" y="' + (-r - 5) + '" width="8" height="6" rx="1.5" fill="#C9972C"/>' +
+    '<circle r="' + r + '" fill="' + o[2] + '" stroke="rgba(0,0,0,.25)" stroke-width="1"/>' +
+    '<ellipse cx="-5" cy="-5" rx="4" ry="2.6" fill="#fff" opacity=".6" transform="rotate(-35 -5 -5)"/></g></g>';
+}
+function bowSvg(fill, sc) {
+  return '<g transform="scale(' + sc + ')" stroke="rgba(0,0,0,.28)" stroke-width=".8" fill="' + fill + '">' +
+    '<path d="M0 0 C-6 -14 -22 -14 -20 -3 C-19 3 -8 3 0 0Z"/><path d="M0 0 C6 -14 22 -14 20 -3 C19 3 8 3 0 0Z"/>' +
+    '<circle cy="-1" r="3.4"/></g>';
+}
+function boxSvg(b, i, state) {
+  var x = b[0], y = b[1], w = b[2], h = Math.round(w * b[3]), pal = PAL[b[4]], pat = b[5], cross = b[6];
+  var lh = Math.max(14, Math.round(h * .24)), bh = h - lh, hw = w / 2, rb = Math.max(8, Math.round(w * .16));
+  var cls = 'box' + (state === 'past' ? ' open' : (state === 'today' ? ' today' : ''));
+  var label = state === 'past' ? TEXT.boxEmpty : TEXT.boxLabel;
+  var s = '<g class="' + cls + '" data-slot="' + i + '" transform="translate(' + x + ' ' + y + ')" role="button" tabindex="0" aria-label="' + label + '" style="--lx:' + Math.round(w * .3) + 'px">';
+  s += '<rect class="ring" x="' + (-hw - 5) + '" y="' + (-h - 20) + '" width="' + (w + 10) + '" height="' + (h + 26) + '" rx="6"/>';
+  s += '<g class="hop"><g class="bx">';
+  s += '<ellipse cx="0" cy="2" rx="' + (hw + 5) + '" ry="4" fill="#9FBEC1" opacity=".5"/>';
+  s += '<rect x="' + (-hw + 3) + '" y="' + (-bh) + '" width="' + (w - 6) + '" height="' + bh + '" rx="2" fill="' + pal.b + '" stroke="rgba(0,0,0,.25)" stroke-width="1"/>';
+  if (pat === 1) {
+    [[-.28, .72], [-.28, .3], [.28, .72], [.28, .3]].forEach(function (p) {
+      s += '<circle cx="' + (p[0] * w) + '" cy="' + (-bh * p[1]) + '" r="2.2" fill="#fff" opacity=".4"/>';
+    });
+  } else if (pat === 2) {
+    [.34, .68].forEach(function (p) {
+      s += '<line x1="' + (-hw + 4) + '" x2="' + (hw - 4) + '" y1="' + (-bh * p) + '" y2="' + (-bh * p) + '" stroke="#fff" stroke-width="1.6" opacity=".35"/>';
+    });
+  }
+  s += '<rect x="' + (-rb / 2) + '" y="' + (-bh) + '" width="' + rb + '" height="' + bh + '" fill="' + pal.r + '" stroke="rgba(0,0,0,.18)" stroke-width=".8"/>';
+  if (cross) s += '<rect x="' + (-hw + 3) + '" y="' + (-bh * .55) + '" width="' + (w - 6) + '" height="' + Math.round(rb * .8) + '" fill="' + pal.r + '" stroke="rgba(0,0,0,.18)" stroke-width=".8"/>' +
+                  '<rect x="' + (-rb / 2) + '" y="' + (-bh * .55) + '" width="' + rb + '" height="' + Math.round(rb * .8) + '" fill="' + pal.r + '"/>';
+  s += '<path class="inner" d="M' + (-hw + 3) + ' ' + (-bh) + ' A' + (hw - 3) + ' 5 0 0 1 ' + (hw - 3) + ' ' + (-bh) + 'Z" fill="#0F3A40"/>';
+  s += '<g class="lid">';
+  s += '<rect x="' + (-hw) + '" y="' + (-h) + '" width="' + w + '" height="' + lh + '" rx="3" fill="' + pal.l + '" stroke="rgba(0,0,0,.25)" stroke-width="1"/>';
+  s += '<rect x="' + (-rb / 2) + '" y="' + (-h) + '" width="' + rb + '" height="' + lh + '" fill="' + pal.r + '" stroke="rgba(0,0,0,.18)" stroke-width=".8"/>';
+  s += '<ellipse cx="' + (-hw * .5) + '" cy="' + (-h) + '" rx="' + (hw * .38) + '" ry="3.6" fill="#fff" stroke="#C5DADC" stroke-width=".8"/>';
+  s += '<ellipse cx="' + (hw * .5) + '" cy="' + (-h) + '" rx="' + (hw * .38) + '" ry="3.6" fill="#fff" stroke="#C5DADC" stroke-width=".8"/>';
+  s += '<g transform="translate(0 ' + (-h - 1) + ')">' + bowSvg(pal.r, Math.max(.72, w / 84).toFixed(2)) + '</g>';
+  if (state === 'today') {
+    [[-hw * .55, -h - 9], [hw * .45, -h - 12], [hw * .8, -h - 4]].forEach(function (p, k) {
+      s += '<g transform="translate(' + p[0].toFixed(1) + ' ' + p[1] + ')"><path class="spark" style="animation-delay:' + (k * .8) + 's" d="M0-6 L1.6-1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6-1.6Z" fill="#FFE08A" stroke="#D9A031" stroke-width=".7"/></g>';
+    });
+  }
+  s += '</g></g></g>';
+  s += '<rect class="hit" x="' + (-hw - 4) + '" y="' + (-h - 14) + '" width="' + (w + 8) + '" height="' + (h + 18) + '" fill="#fff" fill-opacity="0"/>';
+  return s + '</g>';
+}
+
+/* ---------- состояние ---------- */
+var svg = $('svg'), layer, fx, shownKey = null, opened = null, cur = null, lastFocus = null, toastT = null, tap = { el: null, n: 0, t: 0 };
+
+function buildScene() {
+  svg.setAttribute('aria-label', TEXT.sceneLabel);
+  svg.innerHTML = '<g>' + decorSvg() + '</g><g>' + ORNS.map(ornSvg).join('') + '</g><g id="boxes"></g><g id="fx"></g>';
+  layer = $('boxes'); fx = $('fx');
+}
+function renderBoxes() {
+  var key = todayKey(), ph = phase(key), html = '';
+  BOXES.forEach(function (b, i) {
+    var g = GIFTS[SLOT_GIFT[i]], st;
+    if (ph === 'before') st = 'future';
+    else if (ph === 'after') st = 'past';
+    else st = g.date < key ? 'past' : (g.date > key ? 'future' : 'today');
+    html += boxSvg(b, i, st);
+  });
+  layer.innerHTML = html;
+  if (opened && opened.key === key) {
+    var el = layer.querySelector('[data-slot="' + opened.slot + '"]');
+    if (el) { el.classList.remove('today'); el.classList.add('open'); }
+  }
+}
+function firstVisit() {
+  try {
+    if (localStorage.getItem('kosmo-advent-seen')) return false;
+    localStorage.setItem('kosmo-advent-seen', '1');
+  } catch (e) {}
+  return true;
+}
+var showHint = firstVisit();
+function renderText() {
+  var key = todayKey(), ph = phase(key), lead, sub;
+  if (ph === 'before') { lead = tpl(TEXT.leadBefore, dateLabel(FIRST)); sub = TEXT.subBefore; }
+  else if (ph === 'after') { lead = TEXT.leadAfter; sub = tpl(TEXT.subAfter, dateLabel(LAST)); }
+  else { lead = TEXT.leadActive; sub = tpl(TEXT.subActive, dateLabel(key)); }
+  document.title = TEXT.pageTitle;
+  $('title').textContent = TEXT.pageTitle;
+  $('lead').textContent = lead;
+  $('sub').textContent = sub;
+  $('hint').textContent = TEXT.hint;
+  $('hint').hidden = !(showHint && ph === 'active');
+  $('foot').textContent = TEXT.foot;
+  $('dbg').textContent = tpl(TEXT.dbg, FORCED || '');
+  $('dbg').hidden = !FORCED;
+}
+function refresh() { shownKey = todayKey(); renderText(); renderBoxes(); }
+
+/* ---------- анимации и подсказки ---------- */
+function anim(el, frames, opts) { if (RM || !el || !el.animate) return null; return el.animate(frames, opts); }
+function toast(msg) {
+  var el = $('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(function () { el.classList.remove('show'); }, 2800);
+}
+function burst(x, y, n) {
+  if (RM || !fx || !fx.animate) return;
+  var cols = ['#E0A83A', '#1E9C93', '#FFE08A', '#FFFFFF', '#8ED1C4'];
+  for (var i = 0; i < n; i++) {
+    var c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 2 + Math.random() * 2);
+    c.setAttribute('fill', cols[i % cols.length]); c.setAttribute('stroke', 'rgba(0,0,0,.25)'); c.setAttribute('stroke-width', '.6');
+    fx.appendChild(c);
+    var a = Math.PI * 2 * i / n + Math.random() * .4, d = 34 + Math.random() * 34;
+    var an = c.animate([{ transform: 'translate(0px,0px)', opacity: 1 },
+      { transform: 'translate(' + Math.cos(a) * d + 'px,' + (Math.sin(a) * d - 14) + 'px)', opacity: 0 }], { duration: 700, easing: 'ease-out' });
+    an.onfinish = (function (el) { return function () { if (el.parentNode) el.parentNode.removeChild(el); }; })(c);
+  }
+}
+function swing(o) {
+  anim(o.querySelector('.sw'), [{ transform: 'rotate(0)' }, { transform: 'rotate(16deg)' }, { transform: 'rotate(-11deg)' }, { transform: 'rotate(5deg)' }, { transform: 'rotate(0)' }], { duration: 700, easing: 'ease-out' });
+}
+function shake(box) {
+  var t = 'translateX(';
+  anim(box.querySelector('.hop'), [{ transform: t + '0)' }, { transform: t + '-5px)' }, { transform: t + '5px)' }, { transform: t + '-4px)' }, { transform: t + '3px)' }, { transform: t + '0)' }], { duration: 420 });
+}
+
+/* ---------- окно подарка ---------- */
+function openDialog(label, item) {
+  lastFocus = document.activeElement;
+  cur = item;
+  $('dLabel').textContent = label;
+  $('dTitle').textContent = item.title;
+  $('dDesc').textContent = item.desc;
+  $('dCodeLabel').textContent = TEXT.codeLabel;
+  $('dCode').textContent = item.code;
+  $('dCopy').textContent = TEXT.copy;
+  $('dMsg').textContent = '';
+  $('dShop').textContent = TEXT.shop;
+  $('dShop').href = SHOP_URL;
+  $('dClose').textContent = TEXT.close;
+  $('overlay').hidden = false;
+  $('dCopy').focus();
+}
+function closeDialog() {
+  $('overlay').hidden = true;
+  if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+}
+function selectCode() {
+  var r = document.createRange(); r.selectNodeContents($('dCode'));
+  var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+}
+function legacyCopy(t) {
+  var ta = document.createElement('textarea'), ok = false;
+  ta.value = t; ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+  document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+  return ok;
+}
+var copyT = null;
+function copyDone(ok) {
+  var btn = $('dCopy');
+  clearTimeout(copyT);
+  if (ok) {
+    btn.textContent = TEXT.copied; $('dMsg').textContent = '';
+    copyT = setTimeout(function () { btn.textContent = TEXT.copy; }, 2000);
+  } else {
+    $('dMsg').textContent = TEXT.copyFail; selectCode();
+  }
+}
+function copyCode() {
+  if (!cur) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(cur.code).then(function () { copyDone(true); }, function () { copyDone(legacyCopy(cur.code)); });
+  } else copyDone(legacyCopy(cur.code));
+}
+
+/* ---------- действия ---------- */
+function showGift(g) { openDialog(tpl(TEXT.giftFor, dateLabel(g.date)), g); }
+function onBox(box) {
+  var i = +box.getAttribute('data-slot'), key = todayKey(), ph = phase(key), g = GIFTS[SLOT_GIFT[i]];
+  if (ph === 'before') { shake(box); toast(tpl(TEXT.toastBefore, dateLabel(FIRST))); return; }
+  if (ph === 'after') { toast(TEXT.toastAfter); return; }
+  if (g.date < key) { toast(TEXT.toastPast); return; }
+  if (g.date > key) { shake(box); toast(tpl(TEXT.toastFuture, dateLabel(g.date))); return; }
+  if (box.classList.contains('open')) { showGift(g); return; }
+  opened = { slot: i, key: key };
+  box.classList.add('popping', 'open');
+  var b = BOXES[i];
+  burst(b[0], b[1] - Math.round(b[2] * b[3]), 14);
+  setTimeout(function () { showGift(g); }, RM ? 0 : 650);
+}
+function onOrn(o) {
+  swing(o);
+  var now = Date.now();
+  if (tap.el === o && now - tap.t < 700) tap.n++; else { tap.el = o; tap.n = 1; }
+  tap.t = now;
+  if (tap.n < 3) return;
+  tap.n = 0; tap.el = null;
+  var egg = o.getAttribute('data-egg');
+  if (egg === '' || phase(todayKey()) !== 'active') return;
+  var tr = o.getAttribute('transform').match(/translate\(([\d.]+) ([\d.]+)\)/);
+  anim(o.querySelector('.sw'), [{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.7)', filter: 'brightness(1.4)' }, { transform: 'scale(1)', filter: 'brightness(1)' }], { duration: 500 });
+  if (tr) burst(+tr[1], +tr[2], 16);
+  setTimeout(function () { openDialog(TEXT.eggLabel, EGGS[+egg]); }, RM ? 0 : 450);
+}
+
+svg.addEventListener('click', function (e) {
+  var box = e.target.closest('.box');
+  if (box) { onBox(box); return; }
+  var o = e.target.closest('.orn');
+  if (o) onOrn(o);
+});
+svg.addEventListener('keydown', function (e) {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  var box = e.target.closest && e.target.closest('.box');
+  if (box) { e.preventDefault(); onBox(box); }
+});
+$('dCopy').addEventListener('click', copyCode);
+$('dClose').addEventListener('click', closeDialog);
+$('overlay').addEventListener('click', function (e) { if (e.target === this) closeDialog(); });
+document.addEventListener('keydown', function (e) {
+  if ($('overlay').hidden) return;
+  if (e.key === 'Escape') { closeDialog(); return; }
+  if (e.key !== 'Tab') return;
+  var f = [$('dCopy'), $('dShop'), $('dClose')], i = f.indexOf(document.activeElement);
+  if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+  else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+  else if (i < 0) { e.preventDefault(); f[0].focus(); }
+});
+
+buildScene();
+refresh();
+/* страница могла простоять открытой до полуночи */
+setInterval(function () { if (!FORCED && todayKey() !== shownKey) refresh(); }, 60000);
+})();
+</script>
+</body>
+</html>
