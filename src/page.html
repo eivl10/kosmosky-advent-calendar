@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="{{htmlLang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>{{pageTitle}}</title>
+<style>
+/*STYLE*/
+</style>
+</head>
+<body>
+<canvas id="space" aria-hidden="true"></canvas>
+
+<button type="button" class="music" id="music" aria-pressed="false">
+  <svg class="m-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l10-2v12"/><circle cx="6.5" cy="17.5" r="2.6"/><circle cx="16.5" cy="15.5" r="2.6"/><path class="slash" d="M3.5 3.5l17 17"/></svg>
+  <span class="m-eq" aria-hidden="true"><i></i><i></i><i></i></span>
+  <span id="musicTxt"></span>
+</button>
+
+<main class="page">
+  <header class="head">
+    <h1 id="title"></h1>
+    <p class="lead" id="lead"></p>
+    <p class="sub" id="sub"></p>
+    <p class="hint" id="hint" hidden></p>
+  </header>
+  <section class="scene" id="scene"></section>
+  <footer class="foot">
+    <p id="foot"></p>
+    <p class="dbg" id="dbg" hidden></p>
+  </footer>
+</main>
+<noscript>{{noscript}}</noscript>
+
+<div class="flight" id="flight"></div>
+<div class="flash" id="flash" hidden><p id="flashText"></p></div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dTitle" tabindex="-1">
+    <div class="d-head"><img class="d-emblem" id="dEmblem" alt=""><p class="d-label" id="dLabel"></p></div>
+    <h2 id="dTitle"></h2>
+    <p class="d-desc" id="dDesc"></p>
+    <p class="d-codelabel" id="dCodeLabel"></p>
+    <div class="d-code"><code id="dCode"></code><button type="button" class="btn primary" id="dCopy"></button></div>
+    <p class="d-msg" id="dMsg" role="status"></p>
+    <div class="d-actions"><a class="btn" id="dShop" target="_blank" rel="noopener"></a><button type="button" class="btn" id="dClose"></button></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/*SCRIPTS*/
+</script>
+</body>
+</html>

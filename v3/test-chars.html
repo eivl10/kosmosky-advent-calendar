@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Проверка: пришельцы и Sky</title>
+<style>
+  html,body{margin:0;height:100%;background:#02040a;overflow:hidden;font:13px system-ui,sans-serif;color:#9fb4c8}
+  #stage{position:relative;width:100%;height:100%}
+  .row{position:absolute;left:0;width:100%;display:flex;justify-content:space-around;align-items:flex-end}
+  .deck{position:relative;padding:0 14px 14px;border-bottom:10px solid #2b3647;border-radius:0 0 6px 6px;background:linear-gradient(#0000 72%,#59687d 72%,#364256)}
+  .gift{position:relative;display:block;width:60px;height:60px;border:0;padding:0;border-radius:4px;cursor:pointer;background:linear-gradient(225deg,#3d7d8c,#173a52 70%,#0c1d30)}
+  .gift:after{content:"";position:absolute;left:44%;top:0;width:12%;height:100%;background:linear-gradient(#f3d58a,#9c7a35)}
+  .big .gift{width:180px;height:180px}
+  .lid{position:absolute;left:-4px;right:-4px;bottom:100%;height:16%;background:linear-gradient(#2a5a6c,#112b40);border-radius:3px;transform-origin:0 100%;transform:rotate(-62deg)}
+  #platform{position:absolute;left:50%;top:54%;width:min(620px,94vw);height:300px;margin-left:calc(min(620px,94vw) / -2);transform:rotate(4deg)}
+  #platform i{position:absolute;left:0;right:0;bottom:0;height:60px;background:linear-gradient(#59687d,#2b3647);clip-path:polygon(8% 0,92% 0,100% 55%,92% 100%,8% 100%,0 55%)}
+  #branch{position:absolute;height:5px;background:#1f5a45;border-radius:3px}
+  #fly{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+  #info{position:absolute;left:8px;bottom:6px}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="info"></div>
+<script src="../src/lang-ru.js"></script>
+<script src="../src/assets.js"></script>
+<script src="../src/alien.js"></script>
+<script src="../src/sky.js"></script>
+<script>
+/* ?scene=aliens&t=1380&only=1  |  ?scene=sky&side=right&line=2&instant=1  |  без параметров: живая проверка по нажатию */
+(function () {
+  var q = new URLSearchParams(location.search), stage = document.getElementById('stage');
+  var scene = q.get('scene') || 'aliens', t = q.has('t') ? +q.get('t') : undefined, rm = q.get('rm') === '1';
+  window.errors = [];
+  addEventListener('error', function (e) { window.errors.push(e.message); });
+
+  function aliens() {
+    var phone = innerWidth < 700;
+    [['big', phone ? 56 : 74], ['small', phone ? 82 : 94]].forEach(function (cfg) {
+      if (phone && cfg[0] === 'big') cfg[0] = 'mid';
+      var row = document.createElement('div'); row.className = 'row ' + cfg[0];
+      row.style.top = 'calc(' + cfg[1] + '% - ' + (cfg[0] === 'big' ? 190 : cfg[0] === 'mid' ? 110 : 70) + 'px)';
+      stage.appendChild(row); // пришелец берёт размер коробки, она должна уже стоять на странице
+      [0, 1, 2].forEach(function (v) {
+        var d = document.createElement('div'); d.className = 'deck';
+        var b = document.createElement('button'); b.className = 'gift'; b.setAttribute('aria-label', 'коробка ' + v); b.dataset.v = v;
+        if (cfg[0] === 'mid') b.style.cssText = 'width:100px;height:100px';
+        b.innerHTML = '<span class="lid"></span>';
+        d.appendChild(b); row.appendChild(d);
+        b.addEventListener('click', function () { window.Alien.pop(b, { variant: v, reducedMotion: rm }).then(function () { document.getElementById('info').textContent = 'готово ' + v; }); });
+        if (t !== undefined) window.Alien.pop(b, { variant: v, reducedMotion: rm, freeze: t });
+      });
+    });
+  }
+
+  /* раскадровка: три пришельца, восемь моментов номера */
+  function film() {
+    var times = [140, 460, 690, 960, 1440, 1700, 1840, 1960];
+    [0, 1, 2].forEach(function (v) {
+      var row = document.createElement('div'); row.className = 'row';
+      row.style.top = (v * 31 + 22) + '%';
+      stage.appendChild(row);
+      times.forEach(function (ms) {
+        var d = document.createElement('div'); d.className = 'deck'; d.style.padding = '0 6px 6px';
+        var b = document.createElement('button'); b.className = 'gift'; b.style.cssText = 'width:84px;height:60px';
+        d.appendChild(b); row.appendChild(d);
+        window.Alien.pop(b, { variant: v, freeze: ms });
+      });
+    });
+    document.getElementById('info').textContent = times.join(' / ') + ' мс';
+  }
+
+  function sky() {
+    var p = document.createElement('div'); p.id = 'platform'; p.innerHTML = '<i></i><div id="branch"></div>'; stage.appendChild(p);
+    var f = document.createElement('div'); f.id = 'fly'; document.body.appendChild(f);
+    var side = q.get('side') || 'left';
+    function getPerch() {
+      var w = p.offsetWidth, size = Math.max(110, Math.min(180, w * .3));
+      var x = side === 'right' ? w - size * .45 : side === 'edge' ? w - 12 : w * .34;
+      return { x: x, y: side === 'top' ? -p.offsetTop + 150 : 120, size: size };
+    }
+    var g = getPerch(), br = document.getElementById('branch');
+    br.style.cssText = 'left:' + (g.x - g.size * .4) + 'px;top:' + g.y + 'px;width:' + (g.size * .8) + 'px';
+    var lines = window.LANG.SKY_LINES.slice();
+    if (q.has('line')) lines = [lines[+q.get('line')]];
+    window.sounds = [];
+    window.SkyPal.init({ flightLayer: f, perchHost: p, getPerch: getPerch, lines: lines, reducedMotion: rm,
+      onSound: function (x) { window.sounds.push(x); }, sprites: window.ASSETS.sky });
+    if (q.get('instant') === '1') window.SkyPal.now({ instant: true }); else window.SkyPal.now();
+  }
+
+  (scene === 'sky' ? sky : scene === 'film' ? film : aliens)();
+})();
+</script>
+</body>
+</html>

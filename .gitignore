@@ -6,3 +6,7 @@ mockup/отчёт*.md
 .handoff-mode
 node_modules/
 *.log
+v3/shots/
+v3/*.md
+v3/*.png
+__pycache__/
