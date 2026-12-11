@@ -60,22 +60,24 @@ async function accept() {
   }
   // геометрия меряется без крена и покачивания, иначе рамки повёрнутых кнопок завышены
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  for (const [w, h] of [[1440, 900], [390, 844], [360, 740]]) {
+  for (const [w, h] of [[1440, 900], [390, 844], [360, 740], [360, 640]]) {
     await open(url('advent-ru.html', '?day=2026-12-20'), w, h);
     const m = await ev(`(()=>{const b=[...document.querySelectorAll('.box')].map(e=>e.getBoundingClientRect());
       let over=0;for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){const x=Math.min(b[i].right,b[j].right)-Math.max(b[i].left,b[j].left),y=Math.min(b[i].bottom,b[j].bottom)-Math.max(b[i].top,b[j].top);if(x>0&&y>0)over=Math.max(over,Math.min(x,y));}
       return {n:b.length,min:Math.min(...b.map(r=>Math.min(r.width,r.height))),inside:b.every(r=>r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=document.documentElement.scrollHeight),
       bottom:Math.max(...b.map(r=>r.bottom)),over,hs:document.documentElement.scrollWidth,
       hit:[...document.querySelectorAll('.box')].filter(e=>{const r=e.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height*.62);return !t||t.closest('.box')!==e&&r.top+r.height*.62<innerHeight}).length}})()`);
-    ok(`${w}x${h}: 18 коробок целиком`, m.n === 18 && m.inside, `низ ${m.bottom.toFixed(0)}px`);
-    ok(`${w}x${h}: зона нажатия не меньше 40px`, m.min >= 40, `мин ${m.min.toFixed(1)}px`);
-    ok(`${w}x${h}: коробки не накрывают друг друга`, m.over <= 6, `перекрытие зон ${m.over.toFixed(1)}px`);
-    ok(`${w}x${h}: центр коробки нажимается`, m.hit === 0, `перекрытых ${m.hit}`);
+    ok(`${w}x${h}: 18 ячеек целиком`, m.n === 18 && m.inside, `низ ${m.bottom.toFixed(0)}px`);
+    ok(`${w}x${h}: зона нажатия не меньше 41px`, m.min >= 40.99, `мин ${m.min.toFixed(1)}px`);
+    ok(`${w}x${h}: ячейки не накрывают друг друга`, m.over <= 6, `перекрытие зон ${m.over.toFixed(1)}px`);
+    ok(`${w}x${h}: центр ячейки нажимается`, m.hit === 0, `перекрытых ${m.hit}`);
     ok(`${w}x${h}: нет горизонтальной прокрутки`, m.hs <= w, `scrollWidth ${m.hs}`);
   }
   await send('Emulation.setEmulatedMedia', { features: [] });
-  const sizes = await ev(`(()=>{const o=[...document.querySelectorAll('.orn,.box[data-model]')];const w=o.map(e=>parseFloat(e.closest('.slot')?e.closest('.slot').style.height:e.style.height));return {n:o.length,models:[...new Set(o.map(e=>e.dataset.model))],min:Math.min(...w),max:Math.max(...w)}})()`);
+  const sizes = await ev(`(()=>{const o=[...document.querySelectorAll('.box[data-model]')];const w=o.map(e=>parseFloat(e.closest('.slot').style.height));return {n:o.length,hang:o.filter(e=>e.dataset.hang).length,egg:o.filter(e=>e.dataset.egg).map(e=>e.dataset.egg+':'+e.dataset.model).sort().join(),models:[...new Set(o.map(e=>e.dataset.model))],min:Math.min(...w),max:Math.max(...w)}})()`);
   ok('игрушки разных моделей и размеров', sizes.models.length >= 7, `${sizes.n} шт, моделей ${sizes.models.join(',')}`);
+  ok('12 игрушек: 6 висят на ели, 6 парят; секреты в gong, sh10, sh15', sizes.n === 12 && sizes.hang === 6 && sizes.egg === '0:gong,1:sh10,2:sh15', `${sizes.n}, висят ${sizes.hang}, секреты ${sizes.egg}`);
+  ok('украшений без подарка не осталось', await ev("document.querySelectorAll('.orn:not(.box)').length === 0 && document.querySelectorAll('.box').length === 18"));
 
   // до и после календаря
   for (const [day, leadKey, toastKey] of [['2026-12-10', 'leadBefore', 'toastBefore'], ['2027-01-05', 'leadAfter', 'toastAfter']]) {
@@ -88,8 +90,10 @@ async function accept() {
     ok(`${day}: текст страницы и подсказка коробки, без ошибок`, r.lead && r.toast.startsWith(r.want) && errors.length === 0, r.toast + ' ' + errors.join(' | '));
   }
   await open(url('advent-ru.html', '?day=2026-12-20'));
-  const tag = await ev(`(()=>{const o=document.querySelector('.orn[data-model="oceanic"]');o.click();return (document.querySelector('.tag')||{}).textContent})()`);
-  ok('тап по игрушке: подпись с моделью', tag === 'Oceanic', tag);
+  const tag = await ev(`(()=>{document.querySelectorAll('.box[data-model]').forEach(e=>e.click());return {tags:document.querySelectorAll('.tag,.rig [role=status]').length,text:document.querySelector('.stage').textContent.trim()}})()`);
+  ok('тап по игрушке: подписи нет', tag.tags === 0 && tag.text === '', JSON.stringify(tag));
+  await open(url('advent-ru.html', '?day=2026-12-20'));
+  ok('aria-label ячеек берётся из TEXT', await ev("[...document.querySelectorAll('.box')].every(e=>[LANG.TEXT.boxLabel,LANG.TEXT.boxEmpty].includes(e.getAttribute('aria-label')))"));
 
   // сегодняшняя коробка с пришельцем
   errors = [];
@@ -109,7 +113,8 @@ async function accept() {
   await sleep(1100);
   ok('второе нажатие открывает подарок с кодом', (await dialogCode()) === 'KOSMO20', await dialogCode());
   await ev("document.getElementById('dClose').click()");
-  ok('крышка осталась открытой', await ev(`document.querySelector('.box[data-slot="${slot}"]').classList.contains('open')`));
+  ok('открытый подарок называется по дате', await ev(`document.querySelector('.box[data-slot="${slot}"]').getAttribute('aria-label') === LANG.TEXT.giftFor.replace('{date}', '20 декабря')`));
+  ok('крышка осталась открытой',await ev(`document.querySelector('.box[data-slot="${slot}"]').classList.contains('open')`));
   await open(url('advent-ru.html', '?day=2026-12-20'), 1440, 900, { clear: false });
   ok('после перезагрузки открыта только забранная коробка', JSON.stringify(await openSlots()) === JSON.stringify([slot]), JSON.stringify(await openSlots()));
   await clickBox(slot);
@@ -131,10 +136,52 @@ async function accept() {
   const ft = await ev("document.getElementById('toast').textContent");
   ok('будущая коробка: пришелец, потом «ещё рано»', ft.startsWith('Ещё рано'), ft);
 
-  const egg = await ev(`(()=>{const o=document.querySelector('.orn[data-model="gong"]');o.click();o.click();o.click();return true})()`);
+  const triple = (n) => ev(`(()=>{const o=document.querySelector('.box[data-egg="${n}"]');o.click();o.click();o.click();return true})()`);
+  for (const [n, code] of [[0, 'KOSMOSEC5'], [1, 'KOSMOSURPRISE'], [2, 'KOSMOLESSON']]) {
+    await open(url('advent-ru.html', '?day=2026-12-19'));
+    await triple(n);
+    await sleep(900);
+    ok(`тройной тап по висящей игрушке: секрет ${n + 1}`, (await dialogCode()) === code, await dialogCode());
+  }
+  await open(url('advent-ru.html', '?day=2026-12-10'));
+  await triple(0);
   await sleep(900);
-  ok('тройной тап по игрушке с пасхалкой', egg && (await dialogCode()) === 'KOSMOSEC5', await dialogCode());
-  ok('клавиатура: коробки и игрушки это кнопки', await ev("[...document.querySelectorAll('.box,.orn')].every(e=>e.tagName==='BUTTON'&&e.tabIndex===0&&e.getAttribute('aria-label'))"));
+  ok('до начала акции секрет не открывается', (await dialogCode()) === '');
+  await open(url('advent-ru.html', '?day=2026-12-19'));
+  await ev(`new Promise(done=>{const o=document.querySelector('.box[data-egg="0"]');o.click();setTimeout(()=>{o.click();setTimeout(()=>{o.click();done()},800)},800)})`);
+  await sleep(900);
+  ok('медленные тапы секрет не открывают', (await dialogCode()) === '');
+  // секрет доступен и в тот день, когда подарок этой же ячейки сегодняшний
+  const eggDay = await ev(`LANG.GIFTS[${ORDER}[+document.querySelector('.box[data-egg="0"]').dataset.slot]].date`);
+  await open(url('advent-ru.html', '?day=' + eggDay));
+  await ev(`new Promise(done=>{const o=document.querySelector('.box[data-egg="0"]');o.click();setTimeout(()=>{o.click();setTimeout(()=>{o.click();done()},200)},200)})`);
+  await sleep(1000);
+  ok('в свой день тройной тап всё равно даёт секрет', (await dialogCode()) === 'KOSMOSEC5', eggDay + ' ' + await dialogCode());
+  await open(url('advent-ru.html', '?day=' + eggDay));
+  await ev(`document.querySelector('.box[data-egg="0"]').click()`);
+  await sleep(1200);
+  ok('в свой день один тап открывает подарок дня', (await dialogCode()) === 'KOSMO' + eggDay.slice(8), eggDay + ' ' + await dialogCode());
+
+  // пришелец занимает только свою ячейку
+  await open(url('advent-ru.html', '?day=2026-12-19'));
+  const busyAlien = await slotOfDay(23), busyOther = await slotOfDay(19);
+  await clickBox(busyAlien);
+  await sleep(400);
+  ok('пришелец в одной ячейке идёт', await ev(`!!document.querySelector('.box[data-slot="${busyAlien}"] .aln')`));
+  await ev(SPY);
+  ok('повторный тап по той же ячейке игнорируется', (await heard(`document.querySelector('.box[data-slot="${busyAlien}"]').click()`)).length === 0);
+  await clickBox(busyOther);
+  await sleep(1000);
+  ok('во время пришельца другая ячейка срабатывает', (await dialogCode()) === 'KOSMO19', await dialogCode());
+  await open(url('advent-ru.html', '?day=2026-12-19'));
+  await clickBox(busyAlien);
+  await clickBox(await slotOfDay(26));
+  await sleep(500);
+  ok('два пришельца идут одновременно', (await ev("document.querySelectorAll('.box .aln').length")) === 2);
+  await sleep(2600);
+  ok('оба убрались, ячейки свободны', (await ev("document.querySelectorAll('.box .aln').length")) === 0 && (await ev("[...document.querySelectorAll('.slot')].every(s=>!s.style.zIndex)")));
+
+  ok('клавиатура: все ячейки это кнопки', await ev("[...document.querySelectorAll('.box')].every(e=>e.tagName==='BUTTON'&&e.tabIndex===0&&e.getAttribute('aria-label'))"));
   ok('игра без ошибок в консоли', errors.length === 0, errors.join(' | '));
 
   errors = [];
@@ -170,6 +217,11 @@ const heard = (expr) => ev(`(()=>{__f.length=0;${expr};return __f.slice()})()`);
 
 async function rules() {
   errors = [];
+  // интервалы фоновых объектов читаются из собранной страницы
+  const built = fs.readFileSync(path.join(ROOT, 'mockup', 'advent-ru.html'), 'utf8');
+  ok('корабль-пасхалка: первый через 15 с, пауза 30-60 с', built.includes('param ? 100 : 15000)') && built.includes('setTimeout(next, rnd(30000, 60000))'));
+  ok('падающие звёзды: первая через 4-6 с, потом раз в 8-15 с', built.includes(': 4000 + Math.random() * 2000)') && built.includes(': 8000 + Math.random() * 7000)'));
+  ok('спутник: цикл 100 с, пролёт 30 с', built.includes('((t + 7000) % 100000) / 30000'));
   // 1. ёлка не реагирует на курсор и наклон телефона
   await open(url('advent-ru.html', '?day=2026-12-20'));
   await ev("window.__p=[];(()=>{const f=Space.frame;Space.frame=function(t,x,y){__p.push([x,y]);return f.apply(this,arguments)}})()");
@@ -180,11 +232,11 @@ async function rules() {
   ok('курсор и гироскоп не сдвигают сцену', par.n > 5 && par.moved === 0, JSON.stringify(par));
   await calm(true);
   await open(url('advent-ru.html', '?day=2026-12-20'));
-  const RECTS = "JSON.stringify([Station.rig().style.transform,...[...document.querySelectorAll('.box .body,.box .lid,.orn,.star')].map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height]})])";
+  const RECTS = "JSON.stringify([Station.rig().style.transform,...[...document.querySelectorAll('.box .body,.box .lid,.slot,.star')].map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height]})])";
   await mouse('mouseMoved', 5, 5);
   const before = await ev(RECTS);
   let moved = 0, hovered = 0;
-  for (const sel of ['.box[data-slot="3"]', '.box[data-slot="9"]', '.orn', '.star']) {
+  for (const sel of ['.box[data-slot="3"]', '.box[data-slot="9"]', '.box[data-slot="13"]', '.star']) {
     const p = await ev(`(()=>{const r=document.querySelector('${sel}').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.6]})()`);
     await mouse('mouseMoved', p[0], p[1]); await sleep(300);
     hovered += await ev(`document.querySelector('${sel}').matches(':hover')`) ? 1 : 0;
@@ -194,9 +246,9 @@ async function rules() {
 
   // 5. пятнадцать нот соль минора
   ok('звукоряд: 15 нот соль минора от G3 до G5', JSON.stringify(await ev('Advent.scale')) === JSON.stringify(SCALE));
-  const items = await ev("[...document.querySelectorAll('.box,.orn')].map(e=>{const r=e.getBoundingClientRect();return {n:+e.dataset.note,x:r.left+r.width/2,y:r.top+r.height/2,box:e.classList.contains('box')}})");
-  const distinct = new Set(items.filter((i) => i.box).map((i) => i.n));
-  ok('у открывающихся предметов 15 разных нот', distinct.size === 15, `разных ${distinct.size} на ${items.filter((i) => i.box).length}`);
+  const items = await ev("[...document.querySelectorAll('.box')].map(e=>{const r=e.getBoundingClientRect();return {n:+e.dataset.note,x:r.left+r.width/2,y:r.top+r.height/2}})");
+  const distinct = new Set(items.map((i) => i.n));
+  ok('у открывающихся предметов 15 разных нот', distinct.size === 15, `разных ${distinct.size} на ${items.length}`);
   const same = items.filter((a) => items.filter((b) => b !== a).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y)).slice(0, 2).some((b) => b.n === a.n));
   ok('соседние предметы звучат по-разному', same.length === 0, `совпадений ${same.length}`);
   await calm(false);
@@ -206,7 +258,7 @@ async function rules() {
   await ev(SPY);
   const wrong = [], played = new Set();
   const quiet = await ev(`[...Array(18).keys()].filter(i=>![15,17,20,23,26,29].includes(+LANG.GIFTS[${ORDER}[i]].date.slice(8)))`);
-  const targets = quiet.map((i) => `.box[data-slot="${i}"]`).concat([0, 1, 2, 3, 4, 5].map((i) => `.orn[data-orn="${i}"]`));
+  const targets = quiet.map((i) => `.box[data-slot="${i}"]`);
   for (const sel of targets) {
     const want = await ev(`+document.querySelector('${sel}').dataset.note`);
     const got = await heard(`const e=document.querySelector('${sel}');e.click();e.click()`);
@@ -214,6 +266,11 @@ async function rules() {
     got.forEach((g) => played.add(g));
   }
   ok('нажатие звучит своей постоянной нотой', wrong.length === 0, wrong.slice(0, 3).join('; ') || `${targets.length} предметов, разных нот ${played.size}`);
+
+  // ноты предметов и арпеджио не идут в эхо
+  await ev("window.__echo=0;(()=>{const c=AudioNode.prototype.connect;AudioNode.prototype.connect=function(d){if(d instanceof DelayNode)__echo++;return c.apply(this,arguments)}})()");
+  await ev(`document.querySelector('${targets[0]}').click();document.querySelector('${targets[1]}').click();document.querySelector('.star').click()`);
+  ok('ноты ячеек и звезды без эха', (await ev('__echo')) === 0 && (await ev('__f.length')) > 0, `подключений к эху ${await ev('__echo')}`);
 
   // 2. всё закрыто, пока подарок не забран
   for (const day of ['2026-12-10', '2026-12-14', '2026-12-20', '2027-01-05']) {
@@ -255,7 +312,7 @@ async function rules() {
   // 4. звезда
   for (const [w, h] of [[1440, 900], [360, 740]]) {
     await open(url('advent-ru.html', '?day=2026-12-20'), w, h);
-    const st = await ev(`(()=>{const s=document.querySelector('.star').getBoundingClientRect();const hit=[...document.querySelectorAll('.box,.orn')].filter(e=>{const r=e.getBoundingClientRect();return r.left<s.right&&r.right>s.left&&r.top<s.bottom&&r.bottom>s.top}).length;
+    const st = await ev(`(()=>{const s=document.querySelector('.star').getBoundingClientRect();const hit=[...document.querySelectorAll('.box')].filter(e=>{const r=e.getBoundingClientRect();return r.left<s.right&&r.right>s.left&&r.top<s.bottom&&r.bottom>s.top}).length;
       return {w:Math.round(s.width),hit,top:document.elementFromPoint(s.left+s.width/2,s.top+s.height/2).className}})()`);
     ok(`${w}x${h}: звезда нажимается и не накрывает подарки`, st.w >= 40 && st.hit === 0 && st.top === 'star', JSON.stringify(st));
   }
@@ -300,7 +357,7 @@ async function music() {
       const t2 = (await state()).time;
       ok(`${where}: звук идёт (currentTime растёт)`, t2 > t1 + .5, `${t1.toFixed(2)} -> ${t2.toFixed(2)}`);
       await ev(SPY);
-      ok(`${where}: ноты предметов звучат и при музыке из файла`, (await heard("document.querySelector('.orn').click()")).length === 1);
+      ok(`${where}: ноты предметов звучат и при музыке из файла`, (await heard(`document.querySelector('.box[data-slot="13"]').click()`)).length === 1);
       await hide(true);
       await sleep(800);
       const h = await state();
@@ -321,6 +378,15 @@ async function music() {
       await open(address);
       await realClick('#music');
       ok(`${where}: первое нажатие сразу по кнопке включает, а не выключает`, (await state()).on && await until(fileOnly));
+    }
+    for (const [w, h] of [[1440, 900], [390, 844], [360, 640]]) {
+      await open(page, w, h);
+      for (const on of [false, true]) {
+        if (on) { await realClick('#music'); await sleep(300); }
+        const b = await ev(`(()=>{const m=document.querySelector('#music'),r=m.getBoundingClientRect(),t=document.querySelector('#musicTxt').getBoundingClientRect(),vis=e=>getComputedStyle(e).display!=='none';
+          return {w:r.width,h:r.height,text:Math.max(t.width,t.height),eq:vis(m.querySelector('.m-eq')),slash:vis(m.querySelector('.slash')),aria:m.getAttribute('aria-label'),pressed:m.getAttribute('aria-pressed')}})()`);
+        ok(`${w}x${h}: кнопка музыки 44x44, только значок, ${on ? 'нота целая' : 'нота перечёркнута'}`, b.w === 44 && b.h === 44 && b.text <= 1 && !b.eq && b.slash === !on && !!b.aria && b.pressed === String(on), JSON.stringify(b));
+      }
     }
     await noFile(page, net, state, until, fileOnly);
   } finally {

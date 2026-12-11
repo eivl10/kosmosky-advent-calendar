@@ -69,7 +69,8 @@ const METRICS = `(() => {
   const outside = boxes.filter((b) => { const r = b.getBoundingClientRect(); return r.left < 0 || r.top < 0 || r.right > vw || r.bottom > vh; }).map((b) => b.dataset.slot);
   const minLayout = Math.min(...boxes.map((b) => Math.min(b.offsetWidth, b.offsetHeight)));
   const minRect = Math.min(...boxes.map((b) => { const r = b.getBoundingClientRect(); return Math.min(r.width, r.height); }));
-  const toys = [...document.querySelectorAll('.orn')].filter((e) => e.getClientRects().length);
+  const toys = [...document.querySelectorAll('.box[data-model]')];
+  const gifts = boxes.filter((b) => !b.dataset.model);
   const music = [...document.querySelectorAll('[id*="music"],[class*="music"]')].filter((e) => e.getClientRects().length);
   const texts = [...document.querySelectorAll('body *')].filter((e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
   const rel = (a, b) => a === b || a.contains(b) || b.contains(a);
@@ -81,7 +82,7 @@ const METRICS = `(() => {
   check(textOut, toys, 'текст', 'игрушка');
   check(textOut, music, 'текст', 'музыка');
   check(music, boxes, 'музыка', 'коробка');
-  check(toys, boxes, 'игрушка', 'коробка');
+  check(toys, gifts, 'игрушка', 'коробка');
   check(music, toys, 'музыка', 'игрушка');
   for (let i = 0; i < textOut.length; i++) for (let j = i + 1; j < textOut.length; j++) { const a = textOut[i], b = textOut[j]; if (rel(a, b)) continue; const s = inter(a.getBoundingClientRect(), b.getBoundingClientRect()); if (s) pairs.push('текст ' + lab(a) + ' x текст ' + lab(b) + ' = ' + s); }
   return {

@@ -2,8 +2,8 @@
 
 Берёт src/page.html, подставляет src/style.css вместо /*STYLE*/ и содержимое модулей
 вместо /*SCRIPTS*/ (порядок: lang-<ru|en>.js, assets.js, space.js, alien.js, sky.js,
-station.js, main.js; flyby.js после space.js). {{htmlLang}}, {{pageTitle}}, {{noscript}} берутся из lang-файла.
-Пишет mockup/advent-ru.html и mockup/advent-en.html.
+station.js, main.js, ship.js, deathstar.js; flyby.js после space.js). {{htmlLang}}, {{pageTitle}}, {{noscript}} берутся из lang-файла.
+Пишет mockup/advent-ru.html и mockup/advent-en.html. Рядом с ними лежат music.m4a и porthole.mp4.
 
 Пока src/page.html нет, ничего в mockup/ не перезаписывается.
 """
@@ -15,7 +15,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "src")
 MOCKUP = os.path.join(ROOT, "mockup")
 
-MODULES = ["assets.js", "space.js", "flyby.js", "alien.js", "sky.js", "station.js", "main.js"]
+MODULES = ["assets.js", "space.js", "flyby.js", "alien.js", "sky.js", "station.js", "main.js", "ship.js", "deathstar.js"]
 LANGS = ["ru", "en"]
 
 

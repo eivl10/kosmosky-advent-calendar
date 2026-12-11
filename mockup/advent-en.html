@@ -47,9 +47,7 @@ h1{margin:0 0 12px;font-size:clamp(27px,3.4vw,44px);line-height:1.08;font-weight
 @media (max-width:899px) and (max-height:690px){
   .page{padding-top:14px}
   h1{font-size:18px;line-height:30px;padding-right:52px}
-  .music{top:8px;right:8px;width:44px;padding:0;justify-content:center;gap:0}
-  .music #musicTxt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .music .m-eq{display:none!important}
+  .music{top:8px;right:8px}
 }
 @media (min-width:900px){
   .page{min-height:100vh;max-width:1500px;grid-template-columns:minmax(270px,370px) minmax(0,1fr);grid-template-rows:1fr auto;
@@ -76,17 +74,7 @@ h1{margin:0 0 12px;font-size:clamp(27px,3.4vw,44px);line-height:1.08;font-weight
 .flame.main{opacity:1;animation:burn .34s ease-in-out infinite alternate}
 @keyframes burn{from{transform:scale(.94,.86)}to{transform:scale(1.04,1.1)}}
 
-/* игрушки */
-.orn{position:absolute;display:block;padding:0;margin:0;border:0;background:none;cursor:pointer;transform-origin:50% 0;z-index:2;outline:none}
-/* зона нажатия мелкой игрушки не меньше 42px */
-.orn::after{content:"";position:absolute;left:min(-6px,calc(50% - 21px));right:min(-6px,calc(50% - 21px));bottom:-6px;top:min(35%,calc(100% - 36px))}
-.orn canvas{width:100%;height:100%;pointer-events:none}
-.orn:focus-visible{outline:2px dashed var(--acc2);outline-offset:3px;border-radius:6px}
-.tag{position:absolute;z-index:6;transform:translate(-50%,0);white-space:nowrap;background:var(--panel);border:1px solid var(--line);
-  border-radius:4px;padding:3px 8px;font-size:13px;line-height:1.35;color:var(--ink);pointer-events:none;animation:tagin .2s ease-out}
-@keyframes tagin{from{opacity:0;margin-top:-4px}to{opacity:1;margin-top:0}}
-
-/* коробки */
+/* адвент-ячейки: коробки и игрушки */
 .slot{position:absolute;z-index:3}
 .box{position:relative;display:block;width:100%;height:100%;padding:0;margin:0;border:0;background:none;overflow:visible;cursor:pointer;outline:none;touch-action:manipulation}
 .box canvas{position:absolute;pointer-events:none}
@@ -105,7 +93,7 @@ h1{margin:0 0 12px;font-size:clamp(27px,3.4vw,44px);line-height:1.08;font-weight
 .eyes b{display:block;width:.74em;height:.74em;border-radius:50%;background:radial-gradient(circle,#06140d 0 26%,#d6ffb0 36%,#74e8a0 100%)}
 /* наведение курсора подсвечивает, но ничего не двигает */
 @media (hover:hover){
-  .box:hover .hop canvas,.orn:hover canvas{filter:brightness(1.18)}
+  .box:hover .hop canvas{filter:brightness(1.18)}
   .star:hover .star-body{filter:brightness(1.15)}
 }
 
@@ -141,21 +129,17 @@ h1{margin:0 0 12px;font-size:clamp(27px,3.4vw,44px);line-height:1.08;font-weight
 @keyframes flash{0%,80%{opacity:1}100%{opacity:0}}
 
 /* кнопка музыки */
-.music{position:fixed;top:12px;right:12px;z-index:6;display:flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 10px;
-  border-radius:6px;border:1px solid var(--line);background:rgba(8,12,28,.9);color:var(--muted);
-  font:600 14px/1 "Avenir Next","Segoe UI",system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.music{position:fixed;top:12px;right:12px;z-index:6;display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;
+  border-radius:6px;border:1px solid var(--line);background:rgba(8,12,28,.9);color:var(--muted);cursor:pointer;touch-action:manipulation}
+/* только значок: надпись остаётся для программ чтения, на экране её нет */
+.music #musicTxt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.music .m-eq{display:none}
 .music:hover{border-color:var(--acc);color:var(--ink)}
 .music:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
 .music[aria-pressed="true"]{border-color:var(--acc);color:var(--acc2);background:#0F3A44}
 .m-ico{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .m-ico .slash{stroke-width:2.2}
 .music[aria-pressed="true"] .slash{display:none}
-.m-eq{display:none;align-items:flex-end;gap:2px;height:14px}
-.music[aria-pressed="true"] .m-eq{display:flex}
-.m-eq i{display:block;width:3px;height:100%;background:currentColor;border-radius:1px;transform-origin:50% 100%;animation:eq 1.1s ease-in-out infinite}
-.m-eq i:nth-child(2){animation-delay:-.4s}
-.m-eq i:nth-child(3){animation-delay:-.8s}
-@keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
 
 /* окно подарка */
 .overlay{position:fixed;inset:0;background:rgba(1,3,10,.76);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
@@ -190,7 +174,7 @@ h1{margin:0 0 12px;font-size:clamp(27px,3.4vw,44px);line-height:1.08;font-weight
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 @media (prefers-reduced-motion:reduce){
-  .lights,.lamp,.spark,.twk,.flame.main,.box .bx,.d-emblem,.m-eq i,.dialog,.star-glow,.star-flash{animation:none!important}
+  .lights,.lamp,.spark,.twk,.flame.main,.box .bx,.d-emblem,.dialog,.star-glow,.star-flash{animation:none!important}
   .star-glow{opacity:.8}
   .box .lid,.box .hop,.toast{transition:none!important}
   .lights{opacity:.85}
@@ -203,6 +187,7 @@ h1{margin:0 0 12px;font-size:clamp(27px,3.4vw,44px);line-height:1.08;font-weight
 <body>
 <canvas id="space" aria-hidden="true"></canvas>
 <canvas id="flyby" aria-hidden="true"></canvas>
+<div class="ship-layer" id="shipLayer" aria-hidden="true"></div>
 
 <button type="button" class="music" id="music" aria-pressed="false">
   <svg class="m-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l10-2v12"/><circle cx="6.5" cy="17.5" r="2.6"/><circle cx="16.5" cy="15.5" r="2.6"/><path class="slash" d="M3.5 3.5l17 17"/></svg>
@@ -274,33 +259,33 @@ EGGS: [
   { title: 'A free lesson',                       desc: 'The lesson is yours at no charge.',           code: 'KOSMOENLESSON' }
 ],
 SKY_LINES: [
-  'Something new has appeared under the tree. Go find it.',
-  "I don't know which box is today's either.",
-  'Tap the ornaments. They ring like steel tongue drums.',
+  'A new gift has appeared. Look on the tree and under it.',
+  "I don't know where today's gift is either.",
+  'Tap the gifts. They ring like steel tongue drums.',
   "It's cold out in space, but warm under the tree.",
-  'Come back tomorrow. There will be a new box.',
+  'Come back tomorrow. There will be a new gift.',
   'Turn the music on, it makes me happier.'
 ],
 TEXT: {
   pageTitle:   'Kosmosky Advent Calendar',
-  sceneLabel:  'A tree on an orbital platform with gift boxes',
+  sceneLabel:  'A spaceship tree with gifts on its branches and under it',
   leadBefore:  'The calendar opens on {date}.',
-  subBefore:   'The boxes are already under the tree, but they stay closed for now.',
-  leadActive:  "A new gift appears under the tree every day. We won't tell you which box is today's.",
+  subBefore:   'The gifts are already on the tree and under it, but they stay closed for now.',
+  leadActive:  "A new gift opens every day, on the tree or under it. We won't tell which one is today's.",
   subActive:   'Today is {date}.',
   leadAfter:   'Thank you, see you next year.',
-  subAfter:    'The calendar ended on {date}. All the boxes are open.',
-  hint:        "Find today's gift under the tree",
+  subAfter:    'The calendar ended on {date}.',
+  hint:        "Find today's gift on the tree or under it",
   foot:        'There is more hiding on the tree than tinsel',
   dbg:         'Date for testing: {date}',
   toastBefore: 'The calendar opens on {date}',
   toastPast:   'This gift is already gone',
   toastFuture: 'Too early, come back on {date}',
   toastAfter:  'Thank you, see you next year',
-  boxLabel:    'Gift box',
-  boxEmpty:    'Empty box',
+  boxLabel:    'Unopened gift',
+  boxEmpty:    'Empty hiding place',
   giftFor:     'Gift for {date}',
-  eggLabel:    'Secret ornament',
+  eggLabel:    'Secret gift',
   codeLabel:   'Promo code',
   copy:        'Copy',
   copied:      'Copied',
@@ -628,7 +613,7 @@ window.ASSETS = {
   }
 
   function drawShoot(t) {
-    if (!nextShoot) nextShoot = t + (reduced ? 20000 : 1200 + Math.random() * 1800);
+    if (!nextShoot) nextShoot = t + (reduced ? 20000 : 4000 + Math.random() * 2000);
     if (!shoot && t >= nextShoot) {
       var tall = H > W;
       if (t - nextShoot < 1500) {
@@ -641,7 +626,7 @@ window.ASSETS = {
           run: (150 + Math.random() * 170) * D
         };
       }
-      nextShoot = t + (reduced ? 30000 + Math.random() * 20000 : 3000 + Math.random() * 4500);
+      nextShoot = t + (reduced ? 30000 + Math.random() * 20000 : 8000 + Math.random() * 7000);
     }
     if (!shoot) return;
     var f = (t - shoot.t0) / shoot.dur;
@@ -699,7 +684,7 @@ window.ASSETS = {
   }
 
   function drawSatellite(t, ox, oy) {
-    var f = ((t + 7000) % 46000) / 30000;        // 30 с пролёт, 16 с пауза
+    var f = ((t + 7000) % 100000) / 30000;       // 30 с пролёт, 70 с пауза
     if (f > 1 || !satSprite) return;
     var tall = H > W;
     var x0 = W * 1.04, y0 = H * (tall ? 0.47 : 0.44), x1 = W * (tall ? -0.04 : 0.40), y1 = H * (tall ? 0.27 : -0.04);
@@ -747,6 +732,7 @@ if (!c || !c.getContext) return;
 var screen = c.getContext('2d'), g = screen, W = 0, H = 0, dpr = 1;
 var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var param = (/[?&]fly=([a-z]+)/.exec(location.search) || [])[1];
+if (param === 'deathstar') param = undefined;   // Звезду смерти целиком ведёт deathstar.js
 var TAU = Math.PI * 2;
 
 function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -832,37 +818,6 @@ var SHIPS = {
     path('M28,6 L32,18 L39,17 L48,5 Z', '#252a3b', '#454d66', .8);
     line([[-47, 6.5], [-18, 6.5]], '#6d7690', 1);
     line([[28, 6.5], [47, 5.5]], '#6d7690', 1);
-  },
-  /* боевая станция: шар, экваториальный жёлоб, вогнутая тарелка орудия, панели, огни */
-  deathstar: function () {
-    var R = 36;
-    oval(0, 0, R, R, ball(14, -17, 4, -5, 44, [0, '#d9dee9', .5, '#99a1b4', 1, '#4a5164']));
-    g.save(); g.beginPath(); g.arc(0, 0, R, 0, TAU); g.clip();
-    var s = 7;
-    function r() { s = (s * 16807) % 2147483647; return s / 2147483647; }
-    for (var i = 0; i < 170; i++) {
-      var x = r() * 72 - 36, y = Math.round((r() * 72 - 36) / 4.5) * 4.5;
-      g.fillStyle = r() < .55 ? 'rgba(30,36,54,.28)' : 'rgba(240,245,255,.2)';
-      g.fillRect(x, y, 2 + r() * 7, 1.6 + r() * 2.4);
-    }
-    [-27, -18, -8, 14, 23, 30].forEach(function (y) {
-      g.beginPath(); g.moveTo(-37, y - 2); g.quadraticCurveTo(0, y + 3, 37, y - 2); g.strokeStyle = 'rgba(25,30,48,.45)'; g.lineWidth = .8; g.stroke();
-    });
-    /* жёлоб */
-    g.beginPath(); g.moveTo(-37, 0); g.quadraticCurveTo(0, 9, 37, 0); g.strokeStyle = '#161a27'; g.lineWidth = 3.6; g.stroke();
-    g.beginPath(); g.moveTo(-37, 2.4); g.quadraticCurveTo(0, 11.4, 37, 2.4); g.strokeStyle = 'rgba(232,238,252,.7)'; g.lineWidth = 1; g.stroke();
-    /* тень со стороны, противоположной свету */
-    oval(0, 0, R + 1, R + 1, stops(g.createLinearGradient(20, -24, -26, 30), [0, 'rgba(5,7,15,0)', .45, 'rgba(5,7,15,.12)', 1, 'rgba(5,7,15,.86)']));
-    [[-22, 14], [-17, 19], [-9, 25], [-26, 7], [-12, 12], [-3, 18], [-19, -2], [4, 27]].forEach(function (p) { g.fillStyle = '#ffe3a8'; g.fillRect(p[0], p[1], 1.3, 1.3); });
-    g.restore();
-    /* тарелка: внутри свет наоборот, поэтому читается как впадина */
-    oval(12, -15, 12, 11.4, ball(8, -10, 12, -15, 14, [0, '#c4cbdb', .55, '#6c7387', 1, '#2b3042']));
-    for (var a = 0; a < 8; a++) line([[12, -15], [12 + Math.cos(a * TAU / 8 + .4) * 11, -15 + Math.sin(a * TAU / 8 + .4) * 10.5]], 'rgba(24,28,44,.55)', .8);
-    arc(12, -15, 11.8, .1, 3.5, '#eef2fc', 1.5);
-    arc(12, -15, 11.8, 3.5, TAU + .1, '#222737', 1.5);
-    arc(12, -15, 5.5, 0, TAU, 'rgba(26,30,46,.7)', 1);
-    glow(12, -15, 5, '170,255,190', .9);
-    oval(12, -15, 1.8, 1.8, '#eafff0');
   },
   /* грузовой корабль-диск, вид сверху: две клешни с прорезью, кабина сбоку, антенна, синяя корма */
   falcon: function () {
@@ -968,7 +923,7 @@ var SHIPS = {
 var NAMES = Object.keys(SHIPS);
 /* габариты рисунков вместе со свечением: левый, верх, правый, низ */
 var BOX = {
-  shuttle: [-75, -40, 59, 30], starship: [-83, -25, 62, 25], deathstar: [-38, -38, 38, 38],
+  shuttle: [-75, -40, 59, 30], starship: [-83, -25, 62, 25], 
   falcon: [-55, -36, 65, 44], sputnik: [-66, -31, 17, 31], roadster: [-49, -28, 54, 22]
 };
 
@@ -1007,16 +962,15 @@ function next() {
   if (document.hidden) { timer = setTimeout(next, 4000); return; }
   if (!bag.length) bag = NAMES.slice().sort(function () { return Math.random() - .5; });
   var name = SHIPS[param] ? param : bag.pop();
-  var flip = Math.random() < .5, big = name === 'deathstar';
+  var flip = Math.random() < .5;
   var y0 = H * rnd(.07, .72);
   cur = {
     name: name, sp: sprite(name, size() * rnd(.88, 1.05), dpr), flip: flip, t0: 0, last: null,
-    /* Звезда смерти не летит: медленно проплывает и тает */
-    dur: big ? 26000 : rnd(11000, 17000),
-    x0: big ? W * rnd(.08, .8) : (flip ? W + 80 : -80),
-    x1: 0, y0: y0, y1: y0 + (big ? 12 : rnd(-H * .14, H * .14))
+    dur: rnd(11000, 17000),
+    x0: flip ? W + 80 : -80,
+    x1: 0, y0: y0, y1: y0 + rnd(-H * .14, H * .14)
   };
-  cur.x1 = big ? cur.x0 + (flip ? -50 : 50) : (flip ? -80 : W + 80);
+  cur.x1 = flip ? -80 : W + 80;
   raf = requestAnimationFrame(step);
 }
 function step(ts) {
@@ -1024,13 +978,12 @@ function step(ts) {
   var u = (ts - cur.t0) / cur.dur;
   /* стираем только прошлое место корабля, не весь холст */
   if (cur.last) g.clearRect(cur.last[0] - cur.sp.r, cur.last[1] - cur.sp.r, cur.sp.r * 2, cur.sp.r * 2);
-  if (u >= 1) { cur = null; timer = setTimeout(next, rnd(14000, 30000)); return; }
+  if (u >= 1) { cur = null; timer = setTimeout(next, rnd(30000, 60000)); return; }
   var x = cur.x0 + (cur.x1 - cur.x0) * u, y = cur.y0 + (cur.y1 - cur.y0) * u;
   var heading = Math.atan2(cur.y1 - cur.y0, Math.abs(cur.x1 - cur.x0)) * (cur.flip ? -1 : 1), ang = heading;
-  if (cur.name === 'deathstar') ang = 0;
-  else if (cur.name === 'sputnik') ang = heading + u * 1.8 - .9;          // медленно кувыркается
+  if (cur.name === 'sputnik') ang = heading + u * 1.8 - .9;          // медленно кувыркается
   else if (cur.name === 'roadster') ang = heading + Math.sin(u * 7) * .3; // покачивается, но не переворачивается
-  draw(cur.sp, x, y, ang, .58 * Math.min(1, u * 6, (1 - u) * 6), cur.flip && cur.name !== 'deathstar');
+  draw(cur.sp, x, y, ang, .58 * Math.min(1, u * 6, (1 - u) * 6), cur.flip);
   cur.last = [x, y];
   raf = requestAnimationFrame(step);
 }
@@ -1039,7 +992,7 @@ var rt = null;
 window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 200); });
 window.Flyby = { names: NAMES, sprite: sprite };  // для страницы проверки рисунков
 resize();
-if (param !== 'all' && !RM) timer = setTimeout(next, param ? 100 : 7000);
+if (param !== 'all' && !RM) timer = setTimeout(next, param ? 100 : 15000);
 })();
 
 /* Пришельцы из коробок. window.Alien.pop(boxEl, {variant, reducedMotion}) -> Promise
@@ -1895,14 +1848,14 @@ if (param !== 'all' && !RM) timer = setTimeout(next, param ? 100 : 7000);
   window.SkyPal = { init: init, plan: plan, now: now, tap: tap, leave: leave, state: function () { return state; } };
 })();
 
-/* Ель-космолёт: крона, ствол с двигателями, коробки на ветках и игрушки в невесомости под елью.
+/* Ель-космолёт: крона, ствол с двигателями и 18 адвент-ячеек: коробки на ветках, игрушки на ели и в невесомости под ней.
    Все размеры в логических единицах 760 x 1056; layout(k) переводит их в пиксели. */
 (function () {
 'use strict';
 
 var W = 760, H = 1056, CX = 380, PIVOT_Y = 520;
 var host, stage, rig, opts, K = 0, RES = 1;
-var backC, tetherC, treeC, lightA, lightB, lightC, lamps = [], twinkles = [], flames = [], orns = [], boxes = [], noise = null, images = {};
+var backC, tetherC, treeC, lightA, lightB, lightC, lamps = [], twinkles = [], flames = [], boxes = [], noise = null, images = {};
 var RM = false;
 
 function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -2137,7 +2090,7 @@ function garland(g) {
     bulbs = bulbs.concat(sp.dots);
   });
 }
-/* ---------- главная звезда: гранёные лучи в три слоя, в сердцевине чаша глюкофона, вокруг наклонное кольцо ---------- */
+/* ---------- главная звезда: гранёные лучи в три слоя, на тёмном диске буква К (Космоскай), вокруг наклонное кольцо ---------- */
 var STAR_Y = 62, RING = { rx: 86, ry: 23, rot: -.28, ms: 5400 };
 var star = null, starGlow = null, starC = null, starFlash = null, starSparks = [], starRuns = [], KS = 1;
 /* луч из двух граней: светлее та, что повёрнута к свету справа сверху */
@@ -2156,6 +2109,14 @@ function starRing(g, from, to, al) {
   g.beginPath(); g.ellipse(0, 0, RING.rx - 3, RING.ry - 2, RING.rot, from, to);
   g.strokeStyle = 'rgba(255,226,150,' + (.9 * al).toFixed(2) + ')'; g.lineWidth = .9; g.stroke();
 }
+/* буква К: стойка и две ветви, тёмная кромка и светлое золото поверх */
+function letterK(g) {
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+  function path() { g.beginPath(); g.moveTo(-8, -13.5); g.lineTo(-8, 13.5); g.moveTo(10, -13.5); g.lineTo(-7, 1.5); g.moveTo(-1.5, -3); g.lineTo(10.5, 13.5); }
+  path(); g.strokeStyle = '#6a470c'; g.lineWidth = 8.4; g.stroke();
+  path(); g.strokeStyle = lin(g, -9, 14, 11, -14, [[0, '#ffd466'], [.55, '#fff3c4'], [1, '#ffffff']]); g.lineWidth = 5.4; g.stroke();
+  g.restore();
+}
 function drawTopper(g) {
   var i, TOP = [62, 47, 76, 47, 64, 47, 76, 47];
   starRing(g, Math.PI, Math.PI * 2, .6); /* дальняя половина кольца уходит за звезду */
@@ -2169,13 +2130,11 @@ function drawTopper(g) {
     g.strokeStyle = 'rgba(70,44,6,.8)'; g.lineWidth = 1; g.stroke();
     g.restore();
   }
-  /* чаша: обод, купол из фиолетовой стали с прорезями, выпуклая середина */
-  ellipse(g, -.8, 1.6, 25.5, 25.5, '#5c3f10');
-  ellipse(g, 0, 0, 25, 25, rad(g, 9, -10, 1, 38, [[0, '#fff8da'], [.45, '#f2c45a'], [1, '#7a5512']]));
-  ellipse(g, 0, 0, 21, 21, rad(g, 7, -9, 1, 31, [[0, '#c9a6f4'], [.3, '#7a45c4'], [.7, '#3b1368'], [1, '#14052a']]));
-  tongues(g, 20, 'shmini', '#ffe9a6', 1.4);
-  ellipse(g, 0, 0, 7.5, 7.5, rad(g, 2.4, -2.6, .5, 10, [[0, '#ffffff'], [.4, '#ffdb78'], [1, '#8a5f17']]));
-  ellipse(g, 8, -11, 5, 2.2, 'rgba(255,255,255,.75)');
+  /* обод и тёмный диск, на нём буква К линиями */
+  ellipse(g, -.8, 1.6, 28.5, 28.5, '#5c3f10');
+  ellipse(g, 0, 0, 28, 28, rad(g, 10, -11, 1, 42, [[0, '#fff8da'], [.45, '#f2c45a'], [1, '#7a5512']]));
+  ellipse(g, 0, 0, 24, 24, rad(g, 8, -10, 1, 36, [[0, '#4a2380'], [.55, '#2a0e4e'], [1, '#12041f']]));
+  letterK(g);
   starRing(g, 0, Math.PI, 1);
 }
 function ringAt(t) {
@@ -2276,21 +2235,6 @@ function drawLights() {
     });
   });
 }
-/* ---------- украшения на ёлке: x, y (центр), диаметр, модель, пасхалка (-1 нет), вид, цвет ---------- */
-var ORNS = [
-  [372, 268, 46, 'gong', 0, 'gong'],
-  [350, 408, 84, 'nw15', -1, 'top'],
-  [502, 448, 56, 'woody', -1, 'wood', 'light'],
-  [190, 592, 70, 'sh15', 2, 'saucer', 'bronze'],
-  [316, 590, 76, 'sh10', 1, 'top'],
-  [446, 622, 80, 'oceanic', -1, 'top']
-];
-var NAMES = { nw15: 'New Wave 15', sh10: 'Shelton 10', shmini: 'Shelton Mini', sh15: 'Shelton 15', oceanic: 'Oceanic', woody: 'Woody drum', gong: 'Mini gong' };
-function nameOf(id) {
-  if (id === 'gong') return opts.lang === 'ru' ? 'Мини-гонг' : 'Mini gong';
-  var a = opts.assets.orn[id];
-  return (a && a.name) || NAMES[id];
-}
 /* цвет стали: тень, основной, блик, прорези */
 var STEEL = {
   violet: ['#12031f', '#3b1368', '#8a55cc', '#e6d2ff'],
@@ -2299,14 +2243,6 @@ var STEEL = {
   bronze: ['#3a2106', '#a86f2a', '#ffd999', '#2c1703'],
   silver: ['#4d586b', '#bac5d6', '#ffffff', '#263044']
 };
-function lightDisc(g, x, y, r, soft) { /* общий свет на инструменте */
-  g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.clip();
-  g.fillStyle = lin(g, x + r, y - r, x - r, y + r, [[0, 'rgba(255,224,168,.34)'], [.38, 'rgba(255,224,168,0)'], [.66, 'rgba(10,20,70,0)'], [1, soft ? 'rgba(0,6,20,.22)' : 'rgba(14,30,100,.28)']]);
-  g.fillRect(x - r, y - r, r * 2, r * 2);
-  g.restore();
-  g.beginPath(); g.arc(x, y, r - .8, -1.3, -.1); g.strokeStyle = 'rgba(255,240,210,.9)'; g.lineWidth = 1.4; g.stroke();
-  g.beginPath(); g.arc(x, y, r - .8, 1.8, 2.9); g.strokeStyle = soft ? 'rgba(150,195,255,.45)' : 'rgba(90,150,255,.8)'; g.lineWidth = 1.2; g.stroke();
-}
 function uSlit(g, a, dist, w, len, color, lw) {
   g.save(); g.rotate(a);
   g.beginPath(); g.moveTo(-w / 2, -dist + len); g.lineTo(-w / 2, -dist + w / 2); g.arc(0, -dist + w / 2, w / 2, Math.PI, 0); g.lineTo(w / 2, -dist + len);
@@ -2333,76 +2269,7 @@ function tongues(g, r, model, color, lw) {
   }
   uSlit(g, 0, r * .32, r * .32, r * .58, color, lw);
 }
-/* вид сверху: фото для New Wave 15 и Shelton 10, матовая морская краска для Oceanic */
-function drawTop(g, o) {
-  var r = o.d / 2, im = images[o.model];
-  ellipse(g, -1, 2.4, r, r, '#030a14');
-  if (o.model === 'oceanic') {
-    ellipse(g, 0, 0, r, r, rad(g, r * .35, -r * .4, 1, r * 1.7, [[0, '#7fa9b5'], [.34, '#44727f'], [.8, '#2a5260'], [1, '#183743']]));
-    grain(g, .2);
-    tongues(g, r, 'oceanic', '#031017', Math.max(1.3, r * .065));
-    g.beginPath(); g.arc(0, 0, r - 1.8, 0, 7); g.strokeStyle = 'rgba(190,225,232,.75)'; g.lineWidth = 2.2; g.stroke();
-  } else if (im) {
-    g.save(); g.beginPath(); g.arc(0, 0, r, 0, 7); g.clip();
-    g.filter = 'contrast(1.55) brightness(.94) saturate(1.1)'; g.drawImage(im, -r, -r, o.d, o.d); g.filter = 'none';
-    g.restore();
-  } else {
-    ellipse(g, 0, 0, r, r, rad(g, r * .3, -r * .4, 1, r * 1.6, [[0, '#dbe3ff'], [.4, '#5a70c8'], [1, '#17235c']]));
-    tongues(g, r, o.model, '#050a20', Math.max(1, r * .06));
-  }
-  lightDisc(g, 0, 0, r, false);
-}
-
-/* вид сбоку: две стальные чаши, сваренные по ободу */
-function drawSaucer(g, o) {
-  var d = o.d, rx = d * .65, c = STEEL[o.tone];
-  function upper() { g.beginPath(); g.moveTo(-rx, 0); g.bezierCurveTo(-rx * .8, -d * .43, rx * .8, -d * .43, rx, 0); g.closePath(); }
-  g.beginPath(); g.moveTo(-rx, 0); g.bezierCurveTo(-rx * .7, d * .47, rx * .7, d * .47, rx, 0); g.closePath();
-  g.fillStyle = lin(g, -rx, d * .2, rx, 0, [[0, c[1]], [.2, c[0]], [.62, c[1]], [.84, c[2]], [1, c[0]]]); g.fill();
-  upper();
-  g.fillStyle = lin(g, -rx * .5, d * .06, rx * .35, -d * .34, [[0, c[0]], [.45, c[1]], [.85, c[2]], [1, c[1]]]); g.fill();
-  g.save(); upper(); g.clip();
-  g.translate(0, -d * .2); g.scale(1, .24); tongues(g, rx * .72, o.model, c[3], Math.max(2.4, d * .06));
-  g.restore();
-  line(g, -rx, 0, rx, 0, '#050814', Math.max(1.6, d * .045));
-  line(g, -rx * .96, d * .035, rx * .96, d * .035, c[2], 1);
-  upper(); g.strokeStyle = 'rgba(255,240,215,.7)'; g.lineWidth = 1; g.stroke();
-  g.save(); g.translate(rx * .4, -d * .17); g.rotate(.3); ellipse(g, 0, 0, d * .15, d * .035, 'rgba(255,255,255,.75)'); g.restore();
-  ellipse(g, -rx * .55, d * .14, d * .05, d * .05, '#d9b566');
-  ellipse(g, -rx * .55, d * .14, d * .022, d * .022, '#3a2706');
-}
 var WOOD = { light: ['#8d6534', '#d6ad6e', '#f6e2b2'], mid: ['#43270f', '#8f5f2f', '#c8965a'] };
-/* деревянный корпус: волокна по стенке, годовые кольца и прорези на крышке */
-function drawWood(g, o) {
-  var d = o.d, rx = d * .58, ry = d * .21, y0 = -d * .24, y1 = d * .25, c = WOOD[o.tone], i;
-  function body() {
-    g.beginPath(); g.moveTo(-rx, y0);
-    g.quadraticCurveTo(-rx * 1.1, (y0 + y1) / 2, -rx * .94, y1);
-    g.ellipse(0, y1, rx * .94, ry, 0, Math.PI, 0, true);
-    g.quadraticCurveTo(rx * 1.1, (y0 + y1) / 2, rx, y0);
-    g.closePath();
-  }
-  body(); g.fillStyle = lin(g, -rx, 0, rx, 0, [[0, c[0]], [.18, c[0]], [.62, c[1]], [.82, c[2]], [1, c[0]]]); g.fill();
-  g.save(); body(); g.clip();
-  for (i = 0; i < 9; i++) { /* волокна идут вдоль стенки */
-    var yy = y0 + ry * .5 + i * (y1 - y0) / 8 + srnd(-1.5, 1.5);
-    g.beginPath(); g.moveTo(-rx * 1.1, yy);
-    g.bezierCurveTo(-rx * .4, yy + ry * srnd(.7, 1.2), rx * .4, yy + ry * srnd(.7, 1.2), rx * 1.1, yy + srnd(-2, 2));
-    g.strokeStyle = i % 3 === 1 ? 'rgba(255,236,196,.45)' : 'rgba(52,28,8,.55)'; g.lineWidth = srnd(.6, 1.5); g.stroke();
-  }
-  g.restore();
-  ellipse(g, 0, y0, rx, ry, rad(g, rx * .35, y0 - ry * .5, 1, rx * 1.5, [[0, c[2]], [.6, c[1]], [1, c[0]]]));
-  g.save(); ellipse(g, 0, y0, rx - 1, ry - 1, null); g.clip();
-  for (i = 1; i < 7; i++) { ellipse(g, -rx * .35, y0 + ry * .3, i * rx * .22, i * ry * .2, null); g.strokeStyle = 'rgba(70,40,12,.32)'; g.lineWidth = .8; g.stroke(); }
-  g.restore();
-  g.save(); g.translate(0, y0); g.scale(1, ry / rx);
-  for (i = 0; i < 6; i++) uSlit(g, i * Math.PI / 3 + Math.PI / 6, rx * .82, rx * .27, rx * .48, '#231204', Math.max(2.2, d * .06));
-  ellipse(g, 0, 0, rx * .13, rx * .13, '#231204');
-  g.restore();
-  ellipse(g, 0, y0, rx, ry, null); g.strokeStyle = c[2]; g.lineWidth = 1.5; g.stroke();
-  ellipse(g, -rx * .6, y1 * .5, d * .05, d * .05, '#e2bd66');
-  ellipse(g, -rx * .6, y1 * .5, d * .022, d * .022, '#3a2706');
-}
 /* латунный мини-гонг на двух шнурах, без рамы */
 function drawGong(g, o) {
   var d = o.d, r = d * .49;
@@ -2414,36 +2281,12 @@ function drawGong(g, o) {
   tongues(g, r * .92, 'shmini', '#fffbea', Math.max(.8, r * .055)); g.restore();
   [-1, 1].forEach(function (s) { ellipse(g, s * r * .42, -r * .78, 2, 2, '#2a1c06'); });
 }
-var LOOKS = { top: drawTop, saucer: drawSaucer, wood: drawWood, gong: drawGong };
-/* габариты вида в долях диаметра: полуширина, верх, низ */
-var BOX = { top: [.5, .5, .52], saucer: [.65, .33, .36], wood: [.64, .46, .47], gong: [.5, .52, .52] };
-function drawOrn(o) {
-  var f = BOX[o.look], hw = f[0] * o.d, up = f[1] * o.d, dn = f[2] * o.d, strLen = 20;
-  var bw = hw * 2 + 16, bodyTop = o.y - up, top = bodyTop - strLen, bh = up + dn + strLen + 10;
-  var res = K * RES, c = o.canvas;
-  c.width = Math.max(1, Math.round(bw * res)); c.height = Math.max(1, Math.round(bh * res));
-  var g = c.getContext('2d');
-  g.setTransform(res, 0, 0, res, -(o.x - bw / 2) * res, -top * res);
-  seed = Math.round(o.x * 13 + o.y);
-  /* мягкая тёмная тень, чтобы игрушка отделялась от хвои */
-  g.save(); g.translate(o.x - 3, o.y + (dn - up) / 2 + 4); g.scale(hw + 6, (up + dn) / 2 + 5);
-  ellipse(g, 0, 0, 1, 1, rad(g, 0, 0, .55, 1, [[0, 'rgba(0,4,8,.62)'], [1, 'rgba(0,4,8,0)']]));
-  g.restore();
-  line(g, o.x, top, o.x, bodyTop - 3, 'rgba(230,214,160,.9)', 1.1);
-  g.save(); g.translate(o.x, o.y); LOOKS[o.look](g, o); g.restore();
-  g.beginPath(); g.arc(o.x, bodyTop - 3.2, 2.6, 0, 7); g.strokeStyle = '#e6c26a'; g.lineWidth = 1.4; g.stroke();
-  poly(g, [[o.x - 4.5, bodyTop - 1.5], [o.x + 4.5, bodyTop - 1.5], [o.x + 3.4, bodyTop + 3], [o.x - 3.4, bodyTop + 3]]);
-  g.fillStyle = lin(g, o.x - 5, 0, o.x + 5, 0, [[0, '#6e4f16'], [.7, '#f2cd72'], [1, '#a57a28']]); g.fill();
-  var s2 = o.el.style;
-  s2.left = ((o.x - bw / 2) * K) + 'px'; s2.top = (top * K) + 'px'; s2.width = (bw * K) + 'px'; s2.height = (bh * K) + 'px';
-}
 function loadImages() {
   Object.keys(opts.assets.orn || {}).forEach(function (id) {
     var im = new Image();
     im.onload = function () {
       images[id] = im;
       if (!K) return;
-      orns.forEach(function (o) { if (o.model === id) drawOrn(o); });
       boxes.forEach(function (b) { if (b.model === id) drawBox(b); });
     };
     im.src = opts.assets.orn[id].src;
@@ -2467,20 +2310,31 @@ var ON_TREE = [
   [384, 214, 48, 36, 9, 0, 0], [288, 348, 74, 50, 13, 3, 1], [468, 398, 58, 66, 12, 1, 3],
   [230, 504, 104, 62, 20, 2, 6], [410, 522, 64, 48, 13, 4, 4], [558, 584, 114, 72, 22, 0, 5]
 ];
-/* игрушки в невесомости под елью: центр x, y, диаметр, модель, цвет стали, где крепится нить. Слоты 6-17 */
-var FLOAT = [
-  [84, 712, 96, 'sh15', 'silver', 120, 606], [198, 756, 76, 'woody', 'light', 236, 628], [64, 852, 78, 'shmini', 'violet', 96, 610],
-  [182, 886, 112, 'oceanic', 'sea', 262, 636], [86, 984, 88, 'sh15', 'bronze', 160, 622], [270, 976, 80, 'shmini', 'emerald', 330, 660],
-  [690, 696, 76, 'shmini', 'turquoise', 650, 610], [572, 742, 104, 'nw15', 'blue', 524, 634], [684, 830, 90, 'woody', 'mid', 668, 614],
-  [538, 888, 78, 'gong', 'brass', 462, 668], [656, 956, 108, 'sh10', 'violet', 598, 624], [486, 992, 84, 'shmini', 'ruby', 432, 664]
+/* игрушки, слоты 6-17: центр x, y, диаметр, модель, цвет, пасхалка (-1 нет), крепление нити к ели.
+   Без крепления игрушка висит на самой ели; с ним парит под елью: по три слева и справа, по дуге вокруг пламени. */
+var TOYS = [
+  [80, 720, 92, 'shmini', 'turquoise', -1, [110, 606]],
+  [372, 276, 46, 'gong', 'brass', 0],
+  [350, 408, 84, 'nw15', 'blue', -1],
+  [316, 590, 76, 'sh10', 'violet', 1],
+  [190, 592, 70, 'sh15', 'bronze', 2],
+  [502, 456, 56, 'woody', 'light', -1],
+  [446, 622, 80, 'oceanic', 'sea', -1],
+  [150, 860, 108, 'oceanic', 'sea', -1, [236, 628]],
+  [680, 720, 92, 'woody', 'mid', -1, [650, 606]],
+  [262, 968, 92, 'shmini', 'ruby', -1, [330, 660]],
+  [610, 860, 108, 'nw15', 'blue', -1, [524, 628]],
+  [498, 968, 92, 'sh15', 'silver', -1, [430, 660]]
 ];
 function boxSpec(i) {
   if (i < 6) {
     var a = ON_TREE[i];
-    return { i: i, toy: false, x: a[0], y: a[1], w: a[2], h: a[3], d: a[4], type: a[5], col: COLORS[a[6]] };
+    return { i: i, toy: false, hang: false, egg: -1, x: a[0], y: a[1], w: a[2], h: a[3], d: a[4], type: a[5], col: COLORS[a[6]] };
   }
-  var t = FLOAT[i - 6], d = t[2];
-  return { i: i, toy: true, x: t[0], y: t[1] + d * .4, w: d * (t[3] === 'gong' ? 1 : 1.16), h: Math.round(d * .5), d: Math.round(d * .3), size: d, model: t[3], tone: t[4], ax: t[5], ay: t[6], ph: i * 1.7 };
+  var t = TOYS[i - 6], d = t[2], at = t[6];
+  return { i: i, toy: true, hang: !at, egg: t[5], x: t[0], y: t[1] + d * .4, w: d * (t[3] === 'gong' ? 1 : 1.16), h: Math.round(d * .5), d: Math.round(d * .3),
+    size: d, model: t[3], tone: t[4], ax: at ? at[0] : 0, ay: at ? at[1] : 0, ph: i * 1.7,
+    a: rnd(-3, 3), v: 0, shown: 999, om: 2 * Math.PI * (1.45 - (d - 30) * .016) }; /* маятник для висящих */
 }
 function hsl(c, dl, a) { return 'hsla(' + c[0] + ',' + c[1] + '%,' + clamp(c[2] + dl, 3, 97) + '%,' + (a === undefined ? 1 : a) + ')'; }
 function face(g, pts, c, dl, texture) {
@@ -2658,8 +2512,25 @@ function skin(b) { return STEEL[b.tone] || SKIN[b.tone]; }
 function loop3(g, y) { /* золотая петелька сверху */
   g.beginPath(); g.arc(0, y, 4, 0, 7); g.strokeStyle = '#f0cd6e'; g.lineWidth = 2; g.stroke();
 }
+/* высота золотой петельки на крышке, в тех же единицах, что и рисунок */
+function loopY(b) {
+  var d = b.size, eq = -d * .4;
+  return b.model === 'gong' ? eq - d * .55 : (b.model === 'woody' ? eq - d * .34 - 3 : eq - d * .35);
+}
+var CORD = 22; /* длина нити от ветки до петельки */
+/* подвес на ели: тень от хвои, нить с узелком и две тяги к чаше; крышка откидывается, чаша остаётся висеть */
+function hanger(g, b) {
+  var d = b.size, eq = -d * .4, gong = b.model === 'gong', r = d * (gong ? .49 : .58), top = loopY(b) - CORD, knot = loopY(b) - 6;
+  g.save(); g.translate(-3, eq + 4); g.scale(r + 9, d * .5 + 7);
+  ellipse(g, 0, 0, 1, 1, rad(g, 0, 0, .55, 1, [[0, 'rgba(0,4,8,.62)'], [1, 'rgba(0,4,8,0)']]));
+  g.restore();
+  line(g, 0, top, 0, knot, 'rgba(240,222,166,.95)', 1.4);
+  [-1, 1].forEach(function (s) { line(g, 0, knot, s * r * (gong ? .7 : .94), gong ? eq - r * .7 : eq, 'rgba(240,222,166,.8)', 1.2); });
+  ellipse(g, 0, top, 2.8, 2.8, '#f2d27e');
+}
 function drawToyBody(g, b) {
   var d = b.size, eq = -d * .4, rx = d * .58, ry = d * .15, c;
+  if (b.hang) hanger(g, b);
   if (b.model === 'gong') {
     var r = d * .49;
     ellipse(g, 0, -d * .4, r, r, rad(g, 0, -d * .4, 1, r, [[0, '#fff0b0'], [.45, '#b0701a'], [1, '#2a1a04']]));
@@ -2717,13 +2588,13 @@ function drawToyLid(g, b) {
   g.save(); g.translate(rx * .42, eq - d * .2); g.rotate(.4); ellipse(g, 0, 0, d * .13, d * .032, 'rgba(255,255,255,.8)'); g.restore();
   loop3(g, eq - d * .35);
 }
-var MX = 26, MT = 40, MB = 12;
 function drawBox(b) {
   var cw = b.w + MX * 2, ch = b.h + b.d + MT + MB;
   /* зона нажатия не меньше 41px на экране */
   var bw = Math.max(b.w + 12, 41 / K), bhh = Math.max(Math.min(b.h + b.d + 6, 96), Math.min(96, 41 / K));
   var s = b.slot.style;
   s.left = ((b.x - bw / 2) * K) + 'px'; s.top = ((b.y - bhh + 4) * K) + 'px'; s.width = (bw * K) + 'px'; s.height = (bhh * K) + 'px';
+  if (b.hang) s.transformOrigin = '50% ' + ((bhh - 4 + loopY(b) - CORD) * K).toFixed(1) + 'px'; /* качается вокруг узла на ветке */
   seed = 100 + b.i * 31;
   [[b.body, b.toy ? drawToyBody : drawBoxBody], [b.lid, b.toy ? drawToyLid : drawBoxLid]].forEach(function (pair) {
     var c = pair[0], res = K * RES;
@@ -2831,7 +2702,9 @@ function floatToys(t) {
   g.clearRect(0, 0, W, H);
   g.lineCap = 'round';
   for (var i = 6; i < boxes.length; i++) {
-    var b = boxes[i], m = drift(b, t), side = b.ax > b.x ? 1 : -1;
+    var b = boxes[i];
+    if (b.hang) continue;
+    var m = drift(b, t), side = b.ax > b.x ? 1 : -1;
     b.slot.style.transform = 'translate3d(' + (m[0] * K).toFixed(2) + 'px,' + (m[1] * K).toFixed(2) + 'px,0) rotate(' + m[2].toFixed(2) + 'deg)';
     var x = b.x + m[0] + side * b.size * .5, y = b.y - b.size * .4 + m[1];
     g.beginPath(); g.moveTo(b.ax, b.ay);
@@ -2850,7 +2723,7 @@ function fire() {
   if (Math.abs(ox) > 5) active.push(ox > 0 ? 3 : 2);
   active.forEach(function (i) { flames[i].on = burnDur; flames[i].t = 0; });
   var kick = th > 0 ? 1 : -1;
-  orns.forEach(function (o) { o.v += kick * rnd(16, 34) * (1.2 - o.d / 120); });
+  boxes.forEach(function (b) { if (b.hang) b.v += kick * rnd(16, 34) * (1.2 - b.size / 120); });
 }
 function stepPhysics(dt) {
   var pv = vth, px = vox;
@@ -2881,12 +2754,13 @@ function update(t, dt) {
   var tf = 'translate3d(' + (ox * K).toFixed(2) + 'px,' + (Math.sin(t * .7) * 2.5 * K).toFixed(2) + 'px,0) rotate(' + th.toFixed(3) + 'deg)';
   if (tf !== lastTf) { rig.style.transform = tf; lastTf = tf; }
   floatToys(t);
-  for (var i = 0; i < orns.length; i++) {
-    var o = orns[i], w = o.om;
+  for (var i = 6; i < boxes.length; i++) {
+    var o = boxes[i], w = o.om;
+    if (!o.hang) continue;
     o.v += (-w * w * o.a - 2 * .055 * w * o.v - acc.a * 1.5 - acc.ax * .5 + Math.sin(t * 1.3 + i * 2.1) * 2.2) * dt;
     o.a = clamp(o.a + o.v * dt, -26, 26);
-    var ang = o.a - th * .75;
-    if (Math.abs(ang - o.shown) > .12) { o.shown = ang; o.el.style.transform = 'rotate(' + ang.toFixed(2) + 'deg)'; }
+    var ang = o.a * .5 - th * .75; /* зона нажатия вся качается, поэтому размах вдвое меньше */
+    if (Math.abs(ang - o.shown) > .12) { o.shown = ang; o.slot.style.transform = 'rotate(' + ang.toFixed(2) + 'deg)'; }
   }
   flames.forEach(function (f) {
     if (f.on > 0) {
@@ -2916,20 +2790,10 @@ function burst(x, y, n) {
   }
 }
 function ripple(x, y, r) { dot(x, y, r * 2 * K, 'border:1.5px solid #FFE9A6', [{ transform: 'scale(.6)', opacity: .9 }, { transform: 'scale(2.1)', opacity: 0 }], 900); }
-var tagEl = null, tagT = null;
-function tag(i) {
-  var o = orns[i];
-  if (tagEl && tagEl.parentNode) tagEl.parentNode.removeChild(tagEl);
-  tagEl = el('div', 'tag', rig); tagEl.textContent = nameOf(o.model); tagEl.setAttribute('role', 'status');
-  tagEl.style.left = clamp(o.x * K, 56, W * K - 56) + 'px'; tagEl.style.top = ((o.y + o.d / 2 + 8) * K) + 'px';
-  clearTimeout(tagT);
-  var cur = tagEl;
-  tagT = setTimeout(function () { if (cur.parentNode) cur.parentNode.removeChild(cur); }, 1800);
-}
-function swing(i) { orns[i].v += (Math.random() < .5 ? -1 : 1) * 90; if (RM) return; }
+function swing(i) { var b = boxes[i]; if (b.hang && !RM) b.v += (Math.random() < .5 ? -1 : 1) * 60; }
 function pulse(i) {
-  var o = orns[i];
-  if (!RM && o.canvas.animate) o.canvas.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.7)' }, { transform: 'scale(1)' }], { duration: 500 });
+  var h = boxes[i].hop;
+  if (!RM && h.animate) h.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.5)' }, { transform: 'scale(1)' }], { duration: 500 });
 }
 function shake(i) {
   var h = boxes[i].hop;
@@ -3031,12 +2895,14 @@ function init(hostEl, o) {
   starC = el('canvas', 'star-body', star);
   starSparks = [0, 1, 2].map(function () { return el('i', 'star-spark', star); });
   starFlash = el('i', 'star-flash', star);
-  /* сначала коробки (порядок клавиатуры), потом игрушки */
+  /* 18 ячеек: сначала коробки на ветках (порядок клавиатуры), потом игрушки */
   for (var i = 0; i < 18; i++) {
     var spec = boxSpec(i);
     spec.slot = el('div', 'slot', rig);
     spec.el = el('button', 'box', spec.slot); spec.el.type = 'button'; spec.el.setAttribute('data-slot', i);
     if (spec.toy) spec.el.setAttribute('data-model', spec.model);
+    if (spec.hang) { spec.el.setAttribute('data-hang', '1'); spec.el.classList.add('orn'); } /* .orn: по этому классу sky.js поднимает реплику выше висящих игрушек */
+    if (spec.egg >= 0) spec.el.setAttribute('data-egg', spec.egg);
     var hop = el('span', 'hop', spec.el), bx = el('span', 'bx', hop);
     spec.hop = hop;
     spec.body = el('canvas', 'body', bx);
@@ -3046,12 +2912,6 @@ function init(hostEl, o) {
     spec.open = false;
     boxes.push(spec);
   }
-  ORNS.forEach(function (a, n) {
-    var b = el('button', 'orn', rig); b.type = 'button'; b.setAttribute('data-orn', n); b.setAttribute('data-model', a[3]);
-    b.setAttribute('aria-label', nameOf(a[3]));
-    orns.push({ x: a[0], y: a[1], d: a[2], model: a[3], egg: a[4], look: a[5], tone: a[6], el: b, canvas: el('canvas', '', b),
-      a: rnd(-3, 3), v: 0, shown: 999, om: 2 * Math.PI * (1.45 - (a[2] - 30) * .016) });
-  });
   loadImages();
 }
 function layout(k, dpr, isNarrow) {
@@ -3063,7 +2923,6 @@ function layout(k, dpr, isNarrow) {
   drawBack(); drawTree(); drawLights(); layoutStar();
   tetherG = setCanvas(tetherC, 0, 0, W, H);
   boxes.forEach(drawBox);
-  orns.forEach(drawOrn);
   floatToys(simT);
   lamps.forEach(function (l) {
     var s = Math.max(8, 22 * K);
@@ -3079,10 +2938,9 @@ function layout(k, dpr, isNarrow) {
 window.Station = {
   init: init, layout: layout, update: update, fire: fire,
   setBox: setBox, openBox: openBox, popLid: popLid, closeLid: closeLid, shake: shake, waiting: waiting,
-  burst: burst, ripple: ripple, tag: tag, swing: swing, pulse: pulse, haunt: haunt, peek: peek, calm: calm, starWave: starWave,
+  burst: burst, ripple: ripple, swing: swing, pulse: pulse, haunt: haunt, peek: peek, calm: calm, starWave: starWave,
   rig: function () { return rig; },
-  box: function (i) { var b = boxes[i]; return { el: b.el, x: b.x, y: b.y, top: b.y - b.h - b.d }; },
-  orn: function (i) { var o = orns[i]; return { el: o.el, x: o.x, y: o.y, d: o.d, egg: o.egg }; },
+  box: function (i) { var b = boxes[i]; return { el: b.el, x: b.x, y: b.y, top: b.y - b.h - b.d, mid: b.toy ? b.y - b.size * .4 : b.y - b.h / 2, egg: b.egg }; },
   perch: function () { return { x: 478 * K, y: 320 * K, size: Math.max(104, 164 * K) }; },
   state: function () { return { th: th, x: ox, mode: mode, firing: flames.map(function (f) { return f.on > 0; }) }; }
 };
@@ -3097,14 +2955,14 @@ var MUSIC_FILE = 'music.m4a';
 
 var L = window.LANG, TEXT = L.TEXT, GIFTS = L.GIFTS, EGGS = L.EGGS;
 var ASSETS = window.ASSETS || { orn: {}, sky: {} };
-/* Какая коробка (слева направо, сверху вниз) прячет какой подарок из списка GIFTS (номер с нуля). Порядок фиксированный. */
+/* Какая ячейка прячет какой подарок из списка GIFTS (номер с нуля): слоты 0-5 коробки на ветках, 6-17 игрушки. Порядок фиксированный. */
 var SLOT_GIFT = [9,3,17,0,12,5, 7,14,1,10,4,16, 2,13,8,6,15,11];
-/* Дни декабря, в коробках которых живёт пришелец. */
+/* Дни декабря, в ячейках которых живёт пришелец. */
 var ALIEN_DAYS = [15, 17, 20, 23, 26, 29];
 /* Звукоряд: натуральный соль минор, 15 нот от G3 до G5. */
 var SCALE = [196.00,220.00,233.08,261.63,293.66,311.13,349.23,392.00,440.00,466.16,523.25,587.33,622.25,698.46,783.99];
 var BASS = [98.00, 77.78, 87.31, 73.42];
-/* Постоянная нота каждой коробки и открывающейся игрушки: слоты 0-5 на ветках, 6-17 под елью. Соседи не совпадают. */
+/* Постоянная нота каждой ячейки. Соседи не совпадают, все 15 нот заняты. */
 var SLOT_NOTE = [11,12,14,7,9,13, 4,6,2,0,3,1, 10,8,5,2,0,4];
 /* арпеджио: открытый подарок, секретный приз, звезда */
 var ARP_OPEN = [0,2,4,7,9,11,14], ARP_EGG = [4,7,9,11,14], ARP_STAR = [0,4,7,9,11,14,11,14];
@@ -3129,7 +2987,7 @@ function phase(key) { return key < FIRST ? 'before' : (key > LAST ? 'after' : 'a
 function dateLabel(iso) { return TEXT.dateFmt.replace('{d}', +iso.slice(8, 10)).replace('{m}', TEXT.months[+iso.slice(5, 7) - 1]); }
 function tpl(s, date) { return s.replace('{date}', date); }
 
-var shownKey = null, cur = null, lastFocus = null, toastT = null, busy = false, flashed = false, tap = { i: -1, n: 0, t: 0 };
+var shownKey = null, cur = null, lastFocus = null, toastT = null, popping = {}, flashed = false, tap = { i: -1, n: 0, t: 0 }, giftT = null;
 
 /* ---------- звук ---------- */
 var AC = null, master = null, echo = null, sfxBus = null, musicBus = null, musicEcho = null,noiseBuf = null, musicOn = false, mTimer = null, mNext = 0, mStep = 0, mIdx = 7;
@@ -3183,7 +3041,7 @@ function playIndex(i) {
   if (!audio()) return;
   if (AC.state !== 'running') AC.resume();
   i = Math.max(0, Math.min(SCALE.length - 1, i));
-  pluck(SCALE[i], AC.currentTime + .005, .34, sfxBus, .3);
+  pluck(SCALE[i], AC.currentTime + .005, .34, sfxBus, 0); /* ноты предметов без эха */
 }
 /* для Sky: x в координатах сцены 760, слева ниже, справа выше */
 function playNote(x) { playIndex(Math.floor((x - 60) / 640 * SCALE.length) + (Math.random() < .35 ? (Math.random() < .5 ? -1 : 1) : 0)); }
@@ -3191,7 +3049,7 @@ function playArp(seq) {
   if (!audio()) return;
   if (AC.state !== 'running') AC.resume();
   var t = AC.currentTime + .01;
-  seq.forEach(function (n, k) { pluck(SCALE[n], t + k * .13, .26, sfxBus, .35); });
+  seq.forEach(function (n, k) { pluck(SCALE[n], t + k * .13, .26, sfxBus, 0); });
 }
 var STEP = .74;
 function musicTick() {
@@ -3343,7 +3201,7 @@ function boxState(i) {
 function renderBoxes() {
   for (var i = 0; i < SLOT_GIFT.length; i++) {
     var st = boxState(i), g = GIFTS[SLOT_GIFT[i]], alien = alienVariant(g) >= 0, gone = st === 'today' && alienSeen(todayKey());
-    Station.setBox(i, st, st === 'past' ? TEXT.boxEmpty : TEXT.boxLabel);
+    Station.setBox(i, st, st === 'past' ? TEXT.boxEmpty : (st === 'opened' ? tpl(TEXT.giftFor, dateLabel(g.date)) : TEXT.boxLabel));
     if (alien && gone) Station.box(i).el.classList.add('waiting');
     Station.haunt(i, alien && st !== 'opened' && !gone); /* чудик подглядывает, пока сидит внутри */
   }
@@ -3409,7 +3267,7 @@ function copyCode() {
   } else copyDone(legacyCopy(cur.code));
 }
 
-/* ---------- коробки и пришельцы ---------- */
+/* ---------- адвент-ячейки и пришельцы ---------- */
 function alienVariant(g) { var n = ALIEN_DAYS.indexOf(+g.date.slice(8, 10)); return n < 0 ? -1 : n % 3; }
 function showGift(g) { openDialog(tpl(TEXT.giftFor, dateLabel(g.date)), g); }
 function maybeFlash() {
@@ -3422,7 +3280,7 @@ function maybeFlash() {
 }
 function popAlien(i, variant, done) {
   var node = Station.box(i).el, finished = false;
-  busy = true;
+  popping[i] = true; /* занята только эта ячейка */
   Station.calm(i);
   Station.popLid(i, true);
   var closeT = null;
@@ -3431,7 +3289,7 @@ function popAlien(i, variant, done) {
     finished = true;
     clearTimeout(closeT);
     Station.popLid(i, false);
-    busy = false;
+    delete popping[i];
     done();
     maybeFlash();
   }
@@ -3444,17 +3302,41 @@ function popAlien(i, variant, done) {
     else setTimeout(finish, 1800);
   }, RM ? 0 : 160);
 }
-function onBox(i) {
-  if (busy) return;
+/* три тапа подряд по одной секретной ячейке, между тапами меньше 700 мс */
+function tripleTap(i, egg) {
+  if (egg < 0) { tap.i = -1; return 0; }
+  var now = Date.now();
+  if (tap.i === i && now - tap.t < 700) tap.n++; else { tap.i = i; tap.n = 1; }
+  tap.t = now;
+  return tap.n;
+}
+function openEgg(i, egg) {
+  var b = Station.box(i);
+  playArp(ARP_EGG);
+  Station.pulse(i);
+  Station.burst(b.x, b.mid, 18);
+  setTimeout(function () { openDialog(TEXT.eggLabel, EGGS[egg]); }, RM ? 0 : 450);
+}
+/* один обработчик на все 18 ячеек */
+function onCell(i) {
+  if (popping[i]) return; /* по этой ячейке уже идёт пришелец; остальные свободны */
   var key = todayKey(), ph = phase(key), g = GIFTS[SLOT_GIFT[i]], b = Station.box(i);
   var variant = alienVariant(g), isToday = ph === 'active' && g.date === key, isOpen = b.el.classList.contains('open');
+  var taps = tripleTap(i, b.egg);
+  if (taps > 1) clearTimeout(giftT); /* идёт серия тапов: окно подарка подождёт */
+  Station.calm(i);
+  Station.swing(i);
+  if (taps >= 3 && ph === 'active') { tap.i = -1; openEgg(i, b.egg); return; }
   function usual() {
     if (ph === 'before') { Station.shake(i); toast(tpl(TEXT.toastBefore, dateLabel(FIRST))); return; }
     if (ph === 'after') { toast(TEXT.toastAfter); return; }
     if (g.date < key) { toast(TEXT.toastPast); return; }
     Station.shake(i); toast(tpl(TEXT.toastFuture, dateLabel(g.date)));
   }
-  Station.calm(i);
+  function gift(ms) { /* у секретной ячейки окно ждёт, не будет ли следующего тапа */
+    if (b.egg >= 0) { clearTimeout(giftT); giftT = setTimeout(function () { showGift(g); }, 720); return; }
+    if (ms) setTimeout(function () { showGift(g); }, ms); else showGift(g);
+  }
   playIndex(SLOT_NOTE[i]);
   if (variant >= 0 && !(isOpen || (isToday && alienSeen(key)))) {
     popAlien(i, variant, function () {
@@ -3466,33 +3348,15 @@ function onBox(i) {
     return;
   }
   if (!isToday) { usual(); return; }
-  if (isOpen) { showGift(g); return; }
+  if (isOpen) { gift(0); return; }
   markTaken(g.date);
-  Station.openBox(i, TEXT.boxLabel);
+  Station.openBox(i, tpl(TEXT.giftFor, dateLabel(g.date)));
   playArp(ARP_OPEN);
-  setTimeout(function () { showGift(g); }, RM ? 0 : 650);
+  gift(RM ? 0 : 650);
 }
-/* украшение на ели: чем больше инструмент, тем ниже; диаметры от 46 до 84 */
-function ornNote(d) { return Math.round((84 - d) / 38 * (SCALE.length - 1)); }
 function onStar() {
   playArp(ARP_STAR);
   Station.starWave();
-}
-function onOrn(i) {
-  var o = Station.orn(i), now = Date.now();
-  Station.swing(i);
-  Station.tag(i);
-  Station.ripple(o.x, o.y, o.d / 2);
-  if (tap.i === i && now - tap.t < 700) tap.n++; else { tap.i = i; tap.n = 1; }
-  tap.t = now;
-  var note = ornNote(o.d);
-  if (tap.n < 3) { playIndex(note); return; }
-  tap.n = 0; tap.i = -1;
-  if (o.egg < 0 || phase(todayKey()) !== 'active') { playIndex(note); return; }
-  playArp(ARP_EGG);
-  Station.pulse(i);
-  Station.burst(o.x, o.y, 18);
-  setTimeout(function () { openDialog(TEXT.eggLabel, EGGS[o.egg]); }, RM ? 0 : 450);
 }
 
 /* ---------- размеры и цикл кадров ---------- */
@@ -3540,9 +3404,6 @@ document.addEventListener('visibilitychange', function () {
 /* ---------- запуск ---------- */
 Station.init($('scene'), { assets: ASSETS, lang: L.htmlLang, reducedMotion: RM, starLabel: TEXT.starLabel });
 SLOT_NOTE.forEach(function (n, i) { Station.box(i).el.setAttribute('data-note', n); });
-Array.prototype.forEach.call(Station.rig().querySelectorAll('.orn'), function (el) {
-  el.setAttribute('data-note', ornNote(Station.orn(+el.getAttribute('data-orn')).d));
-});
 if (ASSETS.orn.nw15) $('dEmblem').src = ASSETS.orn.nw15.src;
 refresh();
 if (window.Space) { spaceOn = true; window.Space.init($('space'), { reducedMotion: RM }); }
@@ -3559,9 +3420,7 @@ if (window.SkyPal) {
 Station.rig().addEventListener('click', function (e) {
   if (e.target.closest('.star')) { onStar(); return; }
   var box = e.target.closest('.box');
-  if (box) { onBox(+box.getAttribute('data-slot')); return; }
-  var o = e.target.closest('.orn');
-  if (o) onOrn(+o.getAttribute('data-orn'));
+  if (box) onCell(+box.getAttribute('data-slot'));
 });
 $('music').addEventListener('click', musicButton);
 if (store('kosmo-advent-music') !== '0') GESTURES.forEach(function (n) { document.addEventListener(n, firstGesture, true); });
@@ -3586,6 +3445,1224 @@ var rsT = null;
 window.addEventListener('resize', function () { clearTimeout(rsT); rsT = setTimeout(layout, 150); });
 /* страница могла простоять открытой до полуночи */
 setInterval(function () { if (!FORCED && todayKey() !== shownKey) refresh(); }, 60000);
+})();
+
+/* Пролетающий корабль с видео в иллюминаторе. Модуль самодостаточный: свои стили, свой цикл.
+   Слой #shipLayer лежит над звёздами и пасхалками, под ёлкой и текстом, нажатий не ловит.
+   Проверка: ?ship=now запускает пролёт сразу; window.AdventShip.state() и .seek(0..1). */
+(function () {
+  'use strict';
+
+  var VIDEO = 'porthole.mp4';
+  var FIRST = 5, PAUSE = [20, 40], DUR = [51, 60];
+  var ENGINE_ON = [3, 7], ENGINE_OFF = [4, 9], BOOST = 0.22;
+  var R = 63, HW = 180, HH = 112;          /* радиус стекла и половины холста корпуса, в единицах рисунка */
+  var NOZZLE = 141, FW = 135, FH = 90;     /* срез сопла и холст пламени */
+  var TITAN = [[0, '#0e1640'], [.3, '#33418f'], [.66, '#8fd0f0'], [.82, '#f4e2bc'], [1, '#3a2868']];
+
+  var CSS =
+    '.ship-layer{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:0}' +
+    '.ship{position:absolute;left:0;top:0;width:0;height:0;display:none;will-change:transform}' +
+    '.ship canvas,.ship-glass,.ship video{position:absolute;display:block;max-width:none;pointer-events:none}' +
+    '.ship-glass{border-radius:50%;overflow:hidden;background:radial-gradient(circle at 68% 30%,#23406a 0,#0d1a36 38%,#050a18 100%)}' +
+    '.ship video{left:0;top:0;width:100%;height:100%;object-fit:cover;border-radius:50%;opacity:0;transition:opacity .6s}' +
+    '.ship video.live{opacity:1}';
+
+  var layer, ship, glass, video, hulls = {}, flame, fg;
+  var pts = [], phone = false, K = 1, dpr = 1, jitter = [0, 0], routeW = 0, routeH = 0;
+  var flying = false, flights = 0, dir = 1, T = 0, dur = 55, wait = FIRST;
+  var engine = false, engineLeft = 0, power = 0, parts = [];
+  var clock = 0, last = 0, now = { x: 0, y: 0, s: 0 };
+
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  /* ---------- рисунок ---------- */
+  function lin(g, x0, y0, x1, y1, stops) {
+    var gr = g.createLinearGradient(x0, y0, x1, y1);
+    stops.forEach(function (s) { gr.addColorStop(s[0], s[1]); });
+    return gr;
+  }
+  function rad(g, x, y, r0, r1, stops) {
+    var gr = g.createRadialGradient(x, y, r0, x, y, r1);
+    stops.forEach(function (s) { gr.addColorStop(s[0], s[1]); });
+    return gr;
+  }
+  function oval(g, x, y, rx, ry, fill) { g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.2832); g.fillStyle = fill; g.fill(); }
+  function stroke(g, x0, y0, x1, y1, color, w) {
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.strokeStyle = color; g.lineWidth = w; g.stroke();
+  }
+  function bulb(g, x, y, rgb, r) {
+    oval(g, x, y, r * 3, r * 3, rad(g, x, y, 0, r * 3, [[0, 'rgba(' + rgb + ',.6)'], [1, 'rgba(' + rgb + ',0)']]));
+    oval(g, x, y, r, r, 'rgb(' + rgb + ')');
+    oval(g, x + r * .25, y - r * .3, r * .4, r * .4, '#fff');
+  }
+  function bell(g, x, y, size) { /* раструб смотрит назад, как двигатели на стволе ели */
+    g.save(); g.translate(x, y); g.rotate(Math.PI / 2); g.scale(size, size);
+    oval(g, 0, -14, 21, 7, '#8fb6ee'); oval(g, 0, -12, 17, 5, '#101846');
+    g.beginPath(); g.moveTo(-11, -12); g.quadraticCurveTo(-13, 8, -23, 24); g.lineTo(23, 24); g.quadraticCurveTo(13, 8, 11, -12); g.closePath();
+    g.fillStyle = lin(g, -22, 0, 22, 0, TITAN); g.fill();
+    for (var i = 1; i < 4; i++) stroke(g, -11 - i * 3, -4 + i * 7, 11 + i * 3, -4 + i * 7, 'rgba(0,0,0,.4)', 1.2);
+    oval(g, 0, 24, 23, 5.5, '#c9dcf6'); oval(g, 0, 24, 19, 4, '#080c22'); oval(g, 0, 24, 11, 2.6, '#3a5a9a');
+    g.restore();
+  }
+  function hullPath(g) {
+    g.beginPath(); g.moveTo(-108, -46);
+    g.bezierCurveTo(-90, -74, -46, -86, 4, -85);
+    g.bezierCurveTo(78, -83, 138, -42, 152, 0);
+    g.bezierCurveTo(138, 42, 78, 83, 4, 85);
+    g.bezierCurveTo(-46, 86, -90, 74, -108, 46);
+    g.quadraticCurveTo(-116, 0, -108, -46);
+    g.closePath();
+  }
+  function fin(g, side, d) {
+    g.save(); g.scale(1, side);
+    g.beginPath(); g.moveTo(-34, -78); g.bezierCurveTo(-66, -90, -100, -108, -144, -106);
+    g.quadraticCurveTo(-112, -78, -104, -42); g.closePath();
+    g.fillStyle = lin(g, -130 * d, -40, -50 * d, -108, side > 0
+      ? [[0, '#14205c'], [.45, '#1f7f93'], [.8, '#7fe6da'], [1, '#d7f3e2']]
+      : [[0, '#17406a'], [.5, '#1f7f93'], [1, '#14205c']]);
+    g.fill();
+    g.strokeStyle = '#e8c176'; g.lineWidth = 2.4; g.stroke();
+    stroke(g, -118, -96, -76, -80, 'rgba(235,248,255,.45)', 1.6);
+    bulb(g, -144, -106, side > 0 ? '125,255,156' : '255,157,107', 4);
+    g.restore();
+  }
+
+  /* d = 1: нос вправо, d = -1: нос влево. Свет в обоих случаях тёплый сверху справа. */
+  function drawHull(g, d) {
+    g.save(); g.scale(d, 1); g.lineCap = 'round';
+
+    fin(g, 1, d); fin(g, -1, d);
+    bell(g, -113, -31, .55); bell(g, -113, 31, .55); bell(g, -114, 0, 1.1);
+
+    stroke(g, 42, -80, 60, -102, '#8a6420', 3); stroke(g, 42, -80, 60, -102, '#d9ab4c', 1.5);
+    bulb(g, 60, -102, '255,214,130', 3.4);
+
+    hullPath(g);
+    g.fillStyle = lin(g, -105 * d, 82, 105 * d, -82, [[0, '#0b1236'], [.3, '#26357c'], [.62, '#6fa9d6'], [.82, '#f1dcae'], [1, '#fff3cf']]);
+    g.fill();
+
+    g.save(); hullPath(g); g.clip();
+    oval(g, 0, 0, 175, 120, rad(g, 62 * d, -62, 0, 125, [[0, 'rgba(255,205,120,.55)'], [1, 'rgba(255,205,120,0)']]));
+    oval(g, 0, 0, 175, 120, rad(g, -70 * d, 70, 0, 150, [[0, 'rgba(4,6,26,.75)'], [1, 'rgba(4,6,26,0)']]));
+    /* швы обшивки */
+    g.strokeStyle = 'rgba(8,14,44,.42)'; g.lineWidth = 1.3;
+    [[-62, 40], [106, 56]].forEach(function (s) {
+      g.beginPath(); g.moveTo(s[0], -100); g.quadraticCurveTo(s[0] + s[1] * .5, 0, s[0], 100); g.stroke();
+    });
+    stroke(g, -110, -22, -76, -22, 'rgba(8,14,44,.42)', 1.3); stroke(g, -110, 22, -76, 22, 'rgba(8,14,44,.42)', 1.3);
+    stroke(g, 80, -2, 150, -2, 'rgba(8,14,44,.42)', 1.3);
+    /* металлический пояс с заклёпками у кормы и бирюзовая кайма у носа */
+    g.beginPath(); g.moveTo(-90, -90); g.quadraticCurveTo(-70, 0, -90, 90); g.lineTo(-76, 90); g.quadraticCurveTo(-56, 0, -76, -90); g.closePath();
+    g.fillStyle = lin(g, -95 * d, 60, -55 * d, -60, TITAN); g.fill();
+    g.strokeStyle = '#e8c176'; g.lineWidth = 1.8; g.stroke();
+    for (var i = -3; i <= 3; i++) oval(g, -73 - i * i * 1.05, i * 20, 2.1, 2.1, '#e9f4ff');
+    g.beginPath(); g.moveTo(114, -70); g.quadraticCurveTo(134, 0, 114, 70); g.strokeStyle = '#2fd0c0'; g.lineWidth = 6; g.stroke();
+    g.beginPath(); g.moveTo(121, -66); g.quadraticCurveTo(141, 0, 121, 66); g.strokeStyle = '#e8c176'; g.lineWidth = 1.8; g.stroke();
+    g.restore();
+
+    hullPath(g); g.strokeStyle = 'rgba(232,196,120,.85)'; g.lineWidth = 2; g.stroke();
+    g.beginPath(); g.moveTo(24, -82); g.bezierCurveTo(82, -76, 128, -42, 143, -12);
+    g.strokeStyle = d > 0 ? 'rgba(255,246,214,.9)' : 'rgba(255,246,214,.2)'; g.lineWidth = 2.6; g.stroke();
+    if (d < 0) { /* корма справа: свет ложится на неё */
+      g.beginPath(); g.moveTo(-30, -83); g.bezierCurveTo(-66, -78, -90, -68, -105, -48);
+      g.strokeStyle = 'rgba(255,246,214,.9)'; g.stroke();
+    }
+
+    /* гирлянда по нижнему борту */
+    g.beginPath(); g.moveTo(-62, 74); g.quadraticCurveTo(24, 98, 112, 52); g.strokeStyle = 'rgba(20,28,64,.9)'; g.lineWidth = 1.4; g.stroke();
+    [['255,205,104', -54, 76], ['79,214,207', -28, 81], ['255,122,138', -1, 83], ['255,205,104', 28, 81],
+      ['125,255,156', 56, 76], ['255,205,104', 82, 68], ['79,214,207', 105, 56]].forEach(function (b) {
+      bulb(g, b[1], b[2] + 2, b[0], 3);
+    });
+    g.restore();
+
+    /* вырез под стекло, золотая рама и блик */
+    g.save();
+    g.globalCompositeOperation = 'destination-out'; oval(g, 0, 0, R, R, '#000');
+    g.globalCompositeOperation = 'source-over';
+    function ring(r0, r1, fill) {
+      g.beginPath(); g.arc(0, 0, r1, 0, 6.2832); g.arc(0, 0, r0, 6.2832, 0, true); g.fillStyle = fill; g.fill();
+    }
+    ring(R + 9, R + 12, 'rgba(8,12,40,.55)');
+    ring(R - 1, R + 9, lin(g, -R, R, R, -R, [[0, '#5c3f10'], [.55, '#d9ab4c'], [.82, '#fff0c0'], [1, '#8a6420']]));
+    ring(R - 4, R - 1, 'rgba(40,22,6,.7)');
+    for (var k = 0; k < 8; k++) {
+      var a = k * Math.PI / 4 + .39, bx = Math.cos(a) * (R + 4), by = Math.sin(a) * (R + 4);
+      oval(g, bx, by, 2.6, 2.6, '#6a4a16'); oval(g, bx + .7, by - .7, 1.2, 1.2, '#fff0c0');
+    }
+    oval(g, 0, 0, R - 4, R - 4, rad(g, -R * .35, R * .4, R * .5, R * 1.55, [[0, 'rgba(3,6,20,0)'], [1, 'rgba(3,6,20,.55)']]));
+    g.lineCap = 'round';
+    g.beginPath(); g.arc(0, 0, R * .8, -1.2, -.35); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3.2; g.stroke();
+    g.beginPath(); g.arc(0, 0, R * .8, -.18, -.06); g.stroke();
+    g.restore();
+  }
+
+  function drawFlame(dt) {
+    fg.setTransform(K * dpr, 0, 0, K * dpr, 0, 0);
+    fg.clearRect(0, 0, FW, FH);
+    if (power < .02 && !parts.length) return;
+    fg.save(); fg.translate(FW - 16, FH / 2); fg.rotate(Math.PI / 2); /* ось y рисунка смотрит назад */
+    fg.globalCompositeOperation = 'lighter'; fg.lineCap = 'round';
+    if (power >= .02) {
+      var len = 108 * power * rnd(.86, 1.08);
+      oval(fg, 0, 3, 34, 15, rad(fg, 0, 3, 0, 32, [[0, 'rgba(150,210,255,' + (.7 * power).toFixed(2) + ')'], [1, 'rgba(80,140,255,0)']]));
+      [[23, 1, 'rgba(60,120,255,.6)', 'rgba(60,60,230,0)'], [15, .76, 'rgba(120,215,255,.9)', 'rgba(60,140,255,0)'],
+        [8, .5, 'rgba(255,255,255,1)', 'rgba(180,235,255,0)']].forEach(function (l) {
+        var w = l[0] * (.5 + power * .5), h = Math.max(4, len * l[1]);
+        fg.beginPath(); fg.moveTo(-w, 0); fg.bezierCurveTo(-w * 1.15, h * .4, -w * .2, h * .75, 0, h);
+        fg.bezierCurveTo(w * .2, h * .75, w * 1.15, h * .4, w, 0); fg.closePath();
+        fg.fillStyle = lin(fg, 0, 0, 0, h, [[0, l[2]], [1, l[3]]]); fg.fill();
+      });
+    }
+    if (engine) parts.push({ x: rnd(-8, 8), y: rnd(4, 14), vx: rnd(-18, 18), vy: rnd(90, 190), l: 1 });
+    for (var i = parts.length - 1; i >= 0; i--) {
+      var p = parts[i];
+      p.x += p.vx * dt; p.y += p.vy * dt; p.l -= dt * 2.2;
+      if (p.l <= 0 || p.y > FW - 18) { parts.splice(i, 1); continue; }
+      stroke(fg, p.x, p.y, p.x - p.vx * .03, p.y - p.vy * .03, 'rgba(' + (p.l > .55 ? '255,236,190' : '120,170,255') + ',' + p.l.toFixed(2) + ')', 1.7);
+    }
+    fg.restore();
+  }
+
+  /* ---------- сборка ---------- */
+  function place(node, x, y, w, h) {
+    node.style.left = x * K + 'px'; node.style.top = y * K + 'px';
+    node.style.width = w * K + 'px'; node.style.height = h * K + 'px';
+  }
+  function sizeShip() {
+    var vw = document.documentElement.clientWidth;
+    K = (vw >= 900 ? 300 : vw >= 600 ? 240 : Math.min(190, vw * .49)) / 300;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    [1, -1].forEach(function (d) {
+      var c = hulls[d];
+      c.width = Math.round(HW * 2 * K * dpr); c.height = Math.round(HH * 2 * K * dpr);
+      place(c, -HW, -HH, HW * 2, HH * 2);
+      var g = c.getContext('2d');
+      g.setTransform(K * dpr, 0, 0, K * dpr, c.width / 2, c.height / 2);
+      drawHull(g, d);
+    });
+    place(glass, -R, -R, R * 2, R * 2);
+    flame.width = Math.round(FW * K * dpr); flame.height = Math.round(FH * K * dpr);
+    face();
+  }
+  function face() {
+    hulls[1].style.display = dir > 0 ? 'block' : 'none';
+    hulls[-1].style.display = dir < 0 ? 'block' : 'none';
+    var x = -NOZZLE - (FW - 16);
+    place(flame, dir > 0 ? x : -x - FW, -FH / 2, FW, FH);
+    flame.style.transform = dir > 0 ? '' : 'scaleX(-1)';
+  }
+
+  /* ---------- маршрут ---------- */
+  function union(sel) {
+    var u = null;
+    Array.prototype.forEach.call(document.querySelectorAll(sel), function (n) {
+      var r = n.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      if (!u) u = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+      else {
+        u.left = Math.min(u.left, r.left); u.top = Math.min(u.top, r.top);
+        u.right = Math.max(u.right, r.right); u.bottom = Math.max(u.bottom, r.bottom);
+      }
+    });
+    return u;
+  }
+  function route() {
+    var vw = document.documentElement.clientWidth, vh = window.innerHeight, w = 300 * K;
+    var tree = union('#scene .orn, #scene .slot, #scene .star');
+    var jx = jitter[0], jy = jitter[1];
+    phone = vw < 900;
+    routeW = vw; routeH = vh;
+    if (!phone) {
+      /* заходит издалека сверху, подходит близко в свободном месте слева от ели под текстом, уходит вверх */
+      var head = union('.head > *'), foot = union('.foot > *');
+      var left = tree ? tree.left : vw * .45;
+      var nx = clamp(left - w * .5, w * .55, vw * .45) + jx;
+      var ny = head && foot ? (head.bottom + foot.top) / 2 : vh * .75;
+      ny = clamp(ny, vh * .62, vh - w * .38) + jy;
+      pts = [[vw * .06, vh * .15 + jy], [vw * .13, vh * .46], [nx, ny], [Math.max(nx + 40, left - w * .12), vh * .38 + jy], [vw * .5, vh * .08]];
+    } else {
+      /* на узком экране место есть по бокам от верхушки: слева близко, за звезду уходит вдаль, справа снова близко */
+      var y = (tree ? clamp(tree.top, vh * .12, vh * .35) : vh * .22) + w * .46 + jy;
+      pts = [[-vw * .2, y + vh * .22], [vw * .08, y + 34], [vw * .25, y], [vw * .5, y - 52], [vw * .75, y], [vw * .93, y + 28], [vw * 1.2, y + 70]];
+    }
+  }
+  function spline(u) { /* Катмулл-Ром через все точки */
+    var n = pts.length - 1, f = clamp(u, 0, 1) * n, i = Math.min(n - 1, Math.floor(f)), t = f - i;
+    var a = pts[Math.max(0, i - 1)], b = pts[i], c = pts[i + 1], d = pts[Math.min(n, i + 2)];
+    return [0, 1].map(function (j) {
+      return .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t);
+    });
+  }
+  function along(t) { /* вблизи летит медленнее; обратный пролёт идёт той же кривой справа налево */
+    var u = t + (phone ? -.2 : .32) * Math.sin(6.2832 * t) / 6.2832;
+    return dir > 0 ? u : 1 - u;
+  }
+  function nearness(t) {
+    var s = Math.sin(Math.PI * clamp(t, 0, 1));
+    if (!phone) return Math.pow(s, 1.25);
+    return Math.pow(Math.min(1, s * 1.2), 1.15) * (1 - .5 * Math.exp(-Math.pow((t - .5) / .09, 2)));
+  }
+
+  function render() {
+    var p = spline(along(T)), q = spline(along(Math.min(1, T + .006))), o = spline(along(Math.max(0, T - .006)));
+    var n = nearness(T), s = .18 + .82 * n;
+    var angle = dir * clamp(Math.atan2(q[1] - o[1], Math.abs(q[0] - o[0])) * .3, -.2, .2) + Math.sin(clock * .8) * .022;
+    var y = p[1] + Math.sin(clock * .55) * 5 * s;
+    now.x = p[0]; now.y = y; now.s = s;
+    ship.style.transform = 'translate3d(' + p[0].toFixed(2) + 'px,' + y.toFixed(2) + 'px,0) rotate(' + angle.toFixed(4) + 'rad) scale(' + s.toFixed(4) + ')';
+    ship.style.opacity = clamp(Math.min(T, 1 - T) / .05, 0, 1).toFixed(2);
+    var b = Math.round((.58 + .42 * n) * 50) / 50;
+    ship.style.filter = b < 1 ? 'brightness(' + b + ')' : 'none';
+  }
+
+  /* ---------- видео и ход пролёта ---------- */
+  function load() {
+    if (video.getAttribute('src')) return;
+    video.src = VIDEO;
+  }
+  function play() {
+    var p = video.play();
+    if (p && p.catch) p.catch(function () {});
+  }
+  function setEngine(on) {
+    engine = on;
+    engineLeft = on ? rnd(ENGINE_ON[0], ENGINE_ON[1]) : rnd(ENGINE_OFF[0], ENGINE_OFF[1]);
+  }
+  function start() {
+    flights++; dir = flights % 2 ? 1 : -1;
+    flying = true; T = 0; dur = rnd(DUR[0], DUR[1]); power = 0; parts = [];
+    setEngine(Math.random() < .5);
+    jitter = [rnd(-14, 14), rnd(-12, 12)];
+    sizeShip(); route();
+    ship.style.display = 'block';
+    render(); drawFlame(0);
+    load(); play();
+  }
+  function stop() {
+    flying = false; engine = false;
+    ship.style.display = 'none';
+    video.pause();
+    wait = rnd(PAUSE[0], PAUSE[1]);
+  }
+  function tick(ts) {
+    requestAnimationFrame(tick);
+    var dt = last ? Math.min(.1, (ts - last) / 1000) : 0;
+    last = ts;
+    if (document.hidden) return;
+    clock += dt;
+    if (!flying) {
+      wait -= dt;
+      if (wait < 2) load();
+      if (wait <= 0) start();
+      return;
+    }
+    engineLeft -= dt;
+    if (engineLeft <= 0) setEngine(!engine);
+    power += ((engine ? 1 : 0) - power) * Math.min(1, dt * 2.6);
+    T += dt / dur * (1 + BOOST * power);
+    if (T >= 1) { stop(); return; }
+    render(); drawFlame(dt);
+  }
+
+  function init() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    layer = document.getElementById('shipLayer');
+    if (!layer || !window.requestAnimationFrame) return;
+    var st = document.createElement('style'); st.id = 'ship-css'; st.textContent = CSS; document.head.appendChild(st);
+
+    ship = document.createElement('div'); ship.className = 'ship';
+    flame = document.createElement('canvas'); flame.className = 'ship-flame'; fg = flame.getContext('2d');
+    glass = document.createElement('div'); glass.className = 'ship-glass';
+    video = document.createElement('video');
+    video.muted = true; video.defaultMuted = true; video.loop = true; video.playsInline = true; video.preload = 'auto';
+    ['muted', 'loop', 'playsinline', 'webkit-playsinline', 'disablepictureinpicture'].forEach(function (a) { video.setAttribute(a, ''); });
+    video.tabIndex = -1;
+    video.addEventListener('playing', function () { video.classList.add('live'); });
+    video.addEventListener('error', function () { video.classList.remove('live'); });
+    glass.appendChild(video);
+    hulls[1] = document.createElement('canvas'); hulls[-1] = document.createElement('canvas');
+    hulls[1].className = hulls[-1].className = 'ship-hull';
+    [flame, glass, hulls[1], hulls[-1]].forEach(function (n) { ship.appendChild(n); });
+    layer.appendChild(ship);
+    sizeShip();
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) video.pause(); else if (flying) play();
+    });
+    window.addEventListener('resize', function () {
+      if (!flying) return;
+      /* на телефоне прячется адресная строка: из-за этого корабль не должен прыгать */
+      if (document.documentElement.clientWidth === routeW && Math.abs(window.innerHeight - routeH) < 120) return;
+      sizeShip(); route(); render();
+    });
+    /* телефон в режиме экономии не даёт видео играть самому: пробуем ещё раз по первому касанию */
+    document.addEventListener('pointerdown', function () { if (flying && video.paused) play(); }, { passive: true });
+    if (/[?&]ship=now(&|$)/.test(location.search)) wait = .3;
+    requestAnimationFrame(tick);
+
+    window.AdventShip = {
+      state: function () {
+        return {
+          flying: flying, flights: flights, t: T, dur: dur, wait: wait, dir: dir, scale: now.s, engine: engine, power: power, width: 300 * K * now.s,
+          porthole: { x: now.x, y: now.y, r: R * K * now.s },
+          video: { src: video.getAttribute('src'), time: video.currentTime, paused: video.paused, muted: video.muted, live: video.classList.contains('live') }
+        };
+      },
+      seek: function (t) { /* только для проверок и снимков */
+        if (!flying) start();
+        T = clamp(t, 0, .999); render();
+      }
+    };
+  }
+
+  try { init(); } catch (e) { if (window.console) console.error('ship: ' + (e && e.stack || e)); }
+})();
+
+/* Игра со Звездой смерти: 10 нажатий выпускают истребители, 100 нажатий взрывают станцию.
+   Модуль самостоятельный: свой холст, свои стили, свои рисунки. Подключать после main.js.
+   Для проверок: window.DeathStar.state(). */
+(function () {
+'use strict';
+if (window.DeathStar) return;
+
+var doc = document, TAU = Math.PI * 2;
+var rmq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+var param = new URLSearchParams(location.search).get('fly');
+function rnd(a, b) { return a + Math.random() * (b - a); }
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+
+/* ---------- холст и стили ---------- */
+
+var style = doc.createElement('style');
+style.textContent =
+  '#deathstar{position:fixed;left:0;top:0;width:100%;height:100%;z-index:4;pointer-events:none;display:none}' +
+  /* пока идёт игра: двойной тап не увеличивает страницу, тапы не выделяют текст */
+  'html.ds-touch,html.ds-touch body,html.ds-touch body *{touch-action:manipulation!important;-webkit-user-select:none!important;user-select:none!important}';
+doc.head.appendChild(style);
+var cv = doc.createElement('canvas');
+cv.id = 'deathstar'; cv.setAttribute('aria-hidden', 'true');
+doc.body.appendChild(cv);
+var g = cv.getContext('2d');
+
+var W = 0, H = 0, dpr = 1, phone = false;
+function resize() {
+  W = doc.documentElement.clientWidth; H = window.innerHeight;
+  dpr = Math.min(2, window.devicePixelRatio || 1);
+  phone = Math.min(W, H) < 600 || W < 700;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  if (star) { star.x = clamp(star.x, star.d / 2 + 4, W - star.d / 2 - 4); star.y = clamp(star.y, star.d / 2 + 4, H - star.d / 2 - 4); star.x0 = star.x1 = star.x; star.y0 = star.y1 = star.y; }
+}
+
+/* ---------- состояние ---------- */
+
+var clicks = 0, level = 0, destroyed = false;
+var star = null, waitLeft = param === 'deathstar' ? .4 : 25;
+var battle = false, idle = 0, spawnCd = 0, shotCd = 0, nextId = 1;
+var ships = [], bolts = [], parts = [], bits = [], spots = [], rings = [], later = [];
+var shotsFired = 0, screenFlashes = 0, lastFlash = -1e9, minFlashGap = null, maxFlashAlpha = 0;
+var flash = null, shake = 0, boomT = -1, boomFlash = false, boomAt = null;
+
+/* ---------- мазки: заранее нарисованные пятна огня, дыма и света ---------- */
+
+function canvas(w, h) { var c = doc.createElement('canvas'); c.width = w; c.height = h; return c; }
+function puff(stops) {
+  var c = canvas(64, 64), x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  for (var i = 0; i < stops.length; i += 2) gr.addColorStop(stops[i], stops[i + 1]);
+  x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+  return c;
+}
+var FIRE = puff([0, 'rgba(255,246,205,1)', .28, 'rgba(255,186,70,.9)', .62, 'rgba(226,92,22,.42)', 1, 'rgba(150,40,10,0)']);
+var SMOKE = puff([0, 'rgba(150,146,152,.75)', .55, 'rgba(98,96,108,.45)', 1, 'rgba(60,60,72,0)']);
+var BOLT = puff([0, 'rgba(235,255,235,1)', .22, 'rgba(120,255,130,.95)', .5, 'rgba(40,220,90,.4)', 1, 'rgba(20,160,60,0)']);
+var WHITE = puff([0, 'rgba(255,255,255,1)', .3, 'rgba(255,240,200,.85)', 1, 'rgba(255,200,120,0)']);
+function dab(img, x, y, r, a) { if (a <= 0 || r <= 0) return; g.globalAlpha = Math.min(1, a); g.drawImage(img, x - r, y - r, r * 2, r * 2); }
+
+/* ---------- рисунок станции ---------- */
+
+var SPR = 512, SR = 236;                 // холст станции и радиус шара на нём
+function seeded(n) { return function () { n = (n * 16807) % 2147483647; return (n - 1) / 2147483646; }; }
+function poly(x, pts) { x.beginPath(); pts.forEach(function (p, i) { if (i) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); }); x.closePath(); }
+/* точка на шаре: широта и долгота в радианах, чуть наклонённая ось */
+function globe(lat, lon) {
+  var X = Math.cos(lat) * Math.sin(lon), Y = Math.sin(lat), Z = Math.cos(lat) * Math.cos(lon), t = .16;
+  return [X * SR, (Y * Math.cos(t) + Z * Math.sin(t)) * SR, Z * Math.cos(t) - Y * Math.sin(t)];
+}
+var DISH = { u: .36, v: -.4, r: .27 };
+
+function drawBase() {
+  var c = canvas(SPR, SPR), x = c.getContext('2d'), R = SR, R01 = seeded(7);
+  x.translate(SPR / 2, SPR / 2);
+  var gr = x.createRadialGradient(R * .36, -R * .42, R * .05, R * .05, -R * .05, R * 1.18);
+  gr.addColorStop(0, '#e1e5ee'); gr.addColorStop(.42, '#a2a9b9'); gr.addColorStop(.78, '#6a7184'); gr.addColorStop(1, '#363b4c');
+  x.fillStyle = gr; x.beginPath(); x.arc(0, 0, R, 0, TAU); x.fill();
+  x.save(); x.beginPath(); x.arc(0, 0, R, 0, TAU); x.clip();
+  /* обшивка: тысячи плит по широтам */
+  var la, lo, step = .075;
+  for (la = -1.55; la < 1.55; la += step) {
+    for (lo = -1.9; lo < 1.9;) {
+      var w = .04 + R01() * .13, a = globe(la, lo), b = globe(la, lo + w), d = globe(la + step, lo + w), e = globe(la + step, lo);
+      lo += w;
+      if (a[2] < 0 && d[2] < 0) continue;
+      var q = R01();
+      poly(x, [a, b, d, e]);
+      x.fillStyle = q < .5 ? 'rgba(8,10,22,' + (q * .46).toFixed(3) + ')' : 'rgba(235,240,255,' + ((q - .5) * .2).toFixed(3) + ')';
+      x.fill();
+      if (q > .83) { x.strokeStyle = 'rgba(12,14,28,.45)'; x.lineWidth = 1.2; x.stroke(); }
+    }
+  }
+  /* меридианы и широты */
+  x.strokeStyle = 'rgba(20,24,42,.5)'; x.lineWidth = 1.6;
+  [-1.05, -.7, -.36, .36, .7, 1.05].forEach(function (l) {
+    x.beginPath(); for (var o = -1.9, first = true; o <= 1.9; o += .1) { var p = globe(l, o); if (p[2] < 0) continue; if (first) x.moveTo(p[0], p[1]); else x.lineTo(p[0], p[1]); first = false; } x.stroke();
+  });
+  /* экваториальный жёлоб */
+  function band(l0, l1, color) {
+    var top = [], bot = [], o, p;
+    for (o = -1.75; o <= 1.751; o += .125) { p = globe(l0, o); top.push(p); p = globe(l1, o); bot.unshift(p); }
+    poly(x, top.concat(bot)); x.fillStyle = color; x.fill();
+  }
+  band(-.055, .045, '#262a3a'); band(.045, .068, '#c9cfdd'); band(-.075, -.055, '#50576b'); band(-.014, .006, '#0d0f1a');
+  var i, p;
+  for (i = 0; i < 70; i++) { p = globe(-.045 + R01() * .08, -1.55 + R01() * 3.1); x.fillStyle = R01() < .6 ? '#ffe3a1' : '#cfe4ff'; x.fillRect(p[0], p[1], 2 + R01() * 4, 2); }
+  /* огни городов, на теневой стороне заметнее */
+  for (i = 0; i < 520; i++) {
+    p = globe(Math.asin(R01() * 2 - 1), -1.6 + R01() * 3.2);
+    if (p[2] < 0) continue;
+    var dark = clamp((p[1] - p[0]) / R * .6 + .35, .1, 1);
+    x.fillStyle = 'rgba(255,' + (214 + (R01() * 40 | 0)) + ',160,' + (dark * (.35 + R01() * .65)).toFixed(2) + ')';
+    x.fillRect(p[0], p[1], 2.4, 2.4);
+  }
+  /* тарелка главного орудия */
+  var dx = DISH.u * R, dy = DISH.v * R, dr = DISH.r * R;
+  x.save(); x.translate(dx, dy); x.rotate(.75); x.scale(.86, 1);
+  x.fillStyle = '#d5dae6'; x.beginPath(); x.arc(0, 0, dr + 7, 0, TAU); x.fill();
+  var dg = x.createRadialGradient(-dr * .35, dr * .25, dr * .05, 0, 0, dr);
+  dg.addColorStop(0, '#b9c0d0'); dg.addColorStop(.55, '#747b8f'); dg.addColorStop(1, '#2b2f40');
+  x.fillStyle = dg; x.beginPath(); x.arc(0, 0, dr, 0, TAU); x.fill();
+  x.strokeStyle = 'rgba(14,16,30,.65)'; x.lineWidth = 2.2;
+  [.74, .46].forEach(function (k) { x.beginPath(); x.arc(0, 0, dr * k, 0, TAU); x.stroke(); });
+  for (i = 0; i < 8; i++) { var an = i / 8 * TAU; x.beginPath(); x.moveTo(Math.cos(an) * dr * .16, Math.sin(an) * dr * .16); x.lineTo(Math.cos(an) * dr * .96, Math.sin(an) * dr * .96); x.stroke(); }
+  x.fillStyle = '#1c2030'; x.beginPath(); x.arc(0, 0, dr * .17, 0, TAU); x.fill();
+  x.fillStyle = '#9dffb0'; x.beginPath(); x.arc(0, 0, dr * .07, 0, TAU); x.fill();
+  x.restore();
+  /* тень снизу слева и тонкий свет по краю */
+  var sh = x.createLinearGradient(R * .55, -R * .65, -R * .75, R * .8);
+  sh.addColorStop(.34, 'rgba(5,7,18,0)'); sh.addColorStop(.74, 'rgba(5,7,18,.48)'); sh.addColorStop(1, 'rgba(5,7,18,.82)');
+  x.fillStyle = sh; x.fillRect(-R, -R, R * 2, R * 2);
+  x.restore();
+  x.strokeStyle = 'rgba(214,226,255,.75)'; x.lineWidth = 3; x.beginPath(); x.arc(0, 0, R - 1.5, -1.9, .35); x.stroke();
+  x.strokeStyle = 'rgba(120,150,220,.4)'; x.lineWidth = 2; x.beginPath(); x.arc(0, 0, R - 1, .35, 4.4); x.stroke();
+  return c;
+}
+
+/* ---------- повреждения: по одному на каждые 10 нажатий ---------- */
+
+function jag(u, v, r, n, R01, k) {
+  var pts = [];
+  for (var i = 0; i < n; i++) { var a = i / n * TAU, m = r * (1 - k + R01() * k * 2) * SR; pts.push([u * SR + Math.cos(a) * m, v * SR + Math.sin(a) * m]); }
+  return pts;
+}
+/* пробоина: копоть, раскалённая кромка, тёмное нутро с балками */
+function hole(x, u, v, r, R01, core) {
+  var cx = u * SR, cy = v * SR, rr = r * SR;
+  var soot = x.createRadialGradient(cx, cy, rr * .6, cx, cy, rr * 1.9);
+  soot.addColorStop(0, 'rgba(8,6,10,.9)'); soot.addColorStop(1, 'rgba(8,6,10,0)');
+  x.fillStyle = soot; x.beginPath(); x.arc(cx, cy, rr * 1.9, 0, TAU); x.fill();
+  var pts = jag(u, v, r, 17, R01, .28);
+  poly(x, pts);
+  var inner = x.createRadialGradient(cx, cy, 0, cx, cy, rr);
+  if (core) { inner.addColorStop(0, '#fff6c8'); inner.addColorStop(.3, '#ffab34'); inner.addColorStop(.7, '#9a2c0c'); inner.addColorStop(1, '#2a0d08'); }
+  else { inner.addColorStop(0, '#6b2208'); inner.addColorStop(.5, '#24100c'); inner.addColorStop(1, '#0a070b'); }
+  x.fillStyle = inner; x.fill();
+  x.save(); x.clip(); x.strokeStyle = core ? 'rgba(40,16,10,.85)' : 'rgba(120,128,150,.55)'; x.lineWidth = core ? 5 : 3;
+  for (var i = 0; i < 4; i++) { x.beginPath(); x.moveTo(cx - rr * 1.2, cy + (R01() * 2 - 1) * rr); x.lineTo(cx + rr * 1.2, cy + (R01() * 2 - 1) * rr); x.stroke(); }
+  x.restore();
+  poly(x, pts); x.strokeStyle = '#ff8a2a'; x.lineWidth = 4; x.stroke();
+  x.strokeStyle = '#ffe39a'; x.lineWidth = 1.4; x.stroke();
+}
+function crack(x, from, to, R01, w) {
+  var pts = [from], n = 9, i;
+  for (i = 1; i <= n; i++) { var k = i / n; pts.push([from[0] + (to[0] - from[0]) * k + (R01() - .5) * .13 * (i < n ? 1 : 0), from[1] + (to[1] - from[1]) * k + (R01() - .5) * .13 * (i < n ? 1 : 0)]); }
+  function path() { x.beginPath(); pts.forEach(function (p, j) { if (j) x.lineTo(p[0] * SR, p[1] * SR); else x.moveTo(p[0] * SR, p[1] * SR); }); }
+  x.lineJoin = 'miter';
+  path(); x.strokeStyle = 'rgba(8,5,8,.92)'; x.lineWidth = w * 2.6; x.stroke();
+  path(); x.strokeStyle = '#ff7d1f'; x.lineWidth = w; x.stroke();
+  path(); x.strokeStyle = '#ffe9ac'; x.lineWidth = w * .35; x.stroke();
+  return pts;
+}
+/* выломанный кусок края */
+function bite(x, angle, size, R01) {
+  var u = Math.cos(angle), v = Math.sin(angle), pts = jag(u * 1.04, v * 1.04, size, 13, R01, .34);
+  x.save(); x.beginPath(); x.arc(0, 0, SR + 4, 0, TAU); x.clip();
+  x.lineJoin = 'miter';
+  poly(x, pts); x.strokeStyle = 'rgba(10,6,10,.9)'; x.lineWidth = 34; x.stroke();
+  poly(x, pts); x.strokeStyle = '#ff8a2a'; x.lineWidth = 12; x.stroke();
+  poly(x, pts); x.strokeStyle = '#ffe39a'; x.lineWidth = 5; x.stroke();
+  x.globalCompositeOperation = 'destination-out'; poly(x, pts); x.fillStyle = '#000'; x.fill();
+  x.restore();
+}
+var DAMAGE = [
+  function (x, r) { hole(x, -.45, -.38, .17, r); },
+  function (x, r) { var a = crack(x, [.3, .16], [.9, .34], r, 4); crack(x, a[3], [.52, .72], r, 3); crack(x, a[2], [.5, -.12], r, 2.5); },
+  function (x, r) { hole(x, .06, .52, .19, r); },
+  function (x, r) {
+    x.save(); poly(x, [[-.82, -.05], [-.66, -.14], [-.48, -.08], [-.3, -.13], [-.18, .02], [-.33, .15], [-.5, .09], [-.68, .17]].map(function (p) { return [p[0] * SR, p[1] * SR]; }));
+    x.fillStyle = '#0c0810'; x.fill(); x.strokeStyle = '#ff8a2a'; x.lineWidth = 4; x.stroke(); x.clip();
+    x.strokeStyle = 'rgba(150,158,180,.6)'; x.lineWidth = 3;
+    for (var i = 0; i < 9; i++) { x.beginPath(); x.moveTo((-.84 + i * .08) * SR, -.2 * SR); x.lineTo((-.78 + i * .08) * SR, .2 * SR); x.stroke(); }
+    x.restore();
+  },
+  function (x, r) { bite(x, .22, .34, r); },
+  function (x, r) {
+    hole(x, DISH.u, DISH.v, .14, r);
+    for (var i = 0; i < 5; i++) { var a = i / 5 * TAU + .4; crack(x, [DISH.u + Math.cos(a) * .1, DISH.v + Math.sin(a) * .1], [DISH.u + Math.cos(a) * .36, DISH.v + Math.sin(a) * .36], r, 2.5); }
+  },
+  function (x, r) { var a = crack(x, [-.92, .36], [.78, -.62], r, 8); crack(x, a[4], [-.05, -.9], r, 4); crack(x, a[5], [.2, .42], r, 4); },
+  function (x, r) { bite(x, 2.25, .4, r); crack(x, [-.52, .64], [-.12, .18], r, 4); },
+  function (x, r) {
+    hole(x, .34, .18, .35, r, true);
+    bite(x, -1.9, .25, r);
+    crack(x, [.34, -.17], [.14, -.82], r, 5); crack(x, [.0, .2], [-.6, .34], r, 5); crack(x, [.45, .5], [.38, .96], r, 5);
+  }
+];
+/* откуда идут огонь и дым после каждой ступени: точка, сила огня, сила дыма */
+var EMIT = [[-.45, -.38, 0, 3], null, [.06, .52, 7, 2], [-.5, .02, 6, 2], [.86, .19, 5, 4], [DISH.u, DISH.v, 8, 3], [-.1, -.1, 4, 3], [-.55, .66, 8, 5], [.34, .18, 18, 7]];
+
+var BASE = null, SHOWN = null;
+function drawDamaged() {
+  if (!BASE) BASE = drawBase();
+  var c = canvas(SPR, SPR), x = c.getContext('2d');
+  x.drawImage(BASE, 0, 0);
+  x.translate(SPR / 2, SPR / 2);
+  x.globalCompositeOperation = 'source-atop';
+  for (var i = 0; i < level; i++) {
+    var r = seeded(101 + i * 37);
+    x.save();
+    if (i === 4 || i === 7 || i === 8) x.globalCompositeOperation = 'source-over';
+    DAMAGE[i](x, r);
+    x.restore();
+    x.globalCompositeOperation = 'source-atop';
+  }
+  SHOWN = c;
+}
+
+/* ---------- рисунок истребителя: шестигранные крылья и круглая кабина ---------- */
+
+function drawFighter(damage) {
+  var c = canvas(280, 240), x = c.getContext('2d');
+  x.translate(140, 120); x.lineJoin = 'round';
+  function wing(cx, hw, hh, tilt, lit) {
+    var hex = [[cx + tilt, -hh], [cx + hw, -hh * .5], [cx + hw - tilt * .4, hh * .52], [cx - tilt, hh], [cx - hw, hh * .5], [cx - hw + tilt * .4, -hh * .52]];
+    poly(x, hex);
+    var gr = x.createLinearGradient(cx - hw, -hh, cx + hw, hh);
+    gr.addColorStop(0, lit ? '#313a56' : '#222940'); gr.addColorStop(.5, '#141928'); gr.addColorStop(1, '#0b0e19');
+    x.fillStyle = gr; x.fill();
+    x.strokeStyle = 'rgba(122,138,176,.5)'; x.lineWidth = 1.5;
+    for (var k = .36; k < .9; k += .22) { poly(x, hex.map(function (p) { return [cx + (p[0] - cx) * k, p[1] * k]; })); x.stroke(); }
+    x.strokeStyle = '#8d95aa'; x.lineWidth = 4;
+    hex.forEach(function (p) { x.beginPath(); x.moveTo(cx, 0); x.lineTo(p[0], p[1]); x.stroke(); });
+    poly(x, hex); x.strokeStyle = lit ? '#cdd3e2' : '#a3abbf'; x.lineWidth = 9; x.stroke();
+    poly(x, hex); x.strokeStyle = 'rgba(20,24,40,.7)'; x.lineWidth = 2; x.stroke();
+    x.fillStyle = '#b9c0d2'; x.beginPath(); x.ellipse(cx, 0, hw * .34, hh * .2, 0, 0, TAU); x.fill();
+  }
+  wing(-90, 30, 104, 9, false);
+  function strut(a, b, h0, h1) {
+    poly(x, [[a, -h0], [b, -h1], [b, h1], [a, h0]]);
+    var gr = x.createLinearGradient(0, -h0, 0, h0); gr.addColorStop(0, '#dde2ee'); gr.addColorStop(.5, '#8f97ab'); gr.addColorStop(1, '#474e63');
+    x.fillStyle = gr; x.fill();
+  }
+  strut(-88, -34, 8, 19); strut(88, 34, 8, 19);
+  wing(92, 34, 110, -6, true);
+  var body = x.createRadialGradient(12, -18, 4, 0, 0, 50);
+  body.addColorStop(0, '#eef1f8'); body.addColorStop(.5, '#9ba3b8'); body.addColorStop(1, '#3c4257');
+  x.fillStyle = body; x.beginPath(); x.arc(0, 0, 46, 0, TAU); x.fill();
+  x.strokeStyle = 'rgba(24,28,44,.6)'; x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 38, 0, TAU); x.stroke();
+  /* круглое окно с переплётом */
+  var win = x.createRadialGradient(6, -8, 2, 0, 0, 29);
+  win.addColorStop(0, '#7fd9a0'); win.addColorStop(.35, '#1f5b45'); win.addColorStop(1, '#07140f');
+  x.fillStyle = win; x.beginPath(); x.arc(0, -3, 28, 0, TAU); x.fill();
+  x.strokeStyle = '#c3c9d9'; x.lineWidth = 4; x.stroke();
+  x.lineWidth = 2.6;
+  for (var i = 0; i < 8; i++) { var a = i / 8 * TAU + .39; x.beginPath(); x.moveTo(Math.cos(a) * 9, -3 + Math.sin(a) * 9); x.lineTo(Math.cos(a) * 28, -3 + Math.sin(a) * 28); x.stroke(); }
+  x.beginPath(); x.arc(0, -3, 9, 0, TAU); x.stroke();
+  [-15, 15].forEach(function (px) { x.fillStyle = '#2a3044'; x.fillRect(px - 5, 34, 10, 16); x.fillStyle = '#6dff84'; x.beginPath(); x.arc(px, 49, 4, 0, TAU); x.fill(); });
+
+  function wound(px, py, r, R01) {
+    var s = x.createRadialGradient(px, py, 0, px, py, r * 2);
+    s.addColorStop(0, 'rgba(6,4,8,.95)'); s.addColorStop(1, 'rgba(6,4,8,0)');
+    x.fillStyle = s; x.beginPath(); x.arc(px, py, r * 2, 0, TAU); x.fill();
+    var pts = []; for (var j = 0; j < 11; j++) { var an = j / 11 * TAU, m = r * (.55 + R01() * .8); pts.push([px + Math.cos(an) * m, py + Math.sin(an) * m]); }
+    poly(x, pts); x.fillStyle = '#220b05'; x.fill(); x.strokeStyle = '#ff9a30'; x.lineWidth = 4; x.stroke(); x.strokeStyle = '#ffe7a8'; x.lineWidth = 1.5; x.stroke();
+  }
+  function cut(pts) { x.save(); x.globalCompositeOperation = 'destination-out'; poly(x, pts); x.fill(); x.restore(); poly(x, pts.slice(1, -1)); x.save(); x.globalCompositeOperation = 'source-atop'; x.strokeStyle = '#ff9a30'; x.lineWidth = 10; x.stroke(); x.restore(); }
+  var R01 = seeded(11);
+  if (damage >= 1) {
+    wound(-88, -34, 21, R01);
+    cut([[-130, 18], [-100, 30], [-82, 48], [-104, 62], [-130, 76]]);
+    x.strokeStyle = '#ffd07a'; x.lineWidth = 3; x.beginPath(); x.moveTo(-88, -34); x.lineTo(-58, -12); x.lineTo(-52, 4); x.lineTo(-30, 12); x.stroke();
+  }
+  if (damage >= 2) {
+    cut([[58, -125], [76, -66], [98, -52], [94, -30], [140, -46], [140, -125]]);
+    wound(88, 38, 20, R01); wound(18, -20, 15, R01);
+  }
+  return c;
+}
+var FIGHTER = null;
+function fighters() { if (!FIGHTER) FIGHTER = [drawFighter(0), drawFighter(1), drawFighter(2)]; return FIGHTER; }
+
+/* ---------- где повесить станцию: подальше от ели, текста и кнопки ---------- */
+
+function hull(pts) {
+  pts.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+  function cross(o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }
+  function half(list) { var h = []; list.forEach(function (p) { while (h.length > 1 && cross(h[h.length - 2], h[h.length - 1], p) <= 0) h.pop(); h.push(p); }); h.pop(); return h; }
+  return half(pts).concat(half(pts.slice().reverse()));
+}
+function inside(pts, x, y) {
+  var r = false;
+  for (var i = 0, j = pts.length - 1; i < pts.length; j = i++)
+    if ((pts[i][1] > y) !== (pts[j][1] > y) && x < (pts[j][0] - pts[i][0]) * (y - pts[i][1]) / (pts[j][1] - pts[i][1]) + pts[i][0]) r = !r;
+  return r;
+}
+function obstacles() {
+  var rects = [], pts = [];
+  ['title', 'lead', 'sub', 'hint', 'foot', 'dbg'].forEach(function (id) {
+    var el = doc.getElementById(id);
+    if (!el || el.hidden) return;
+    var range = doc.createRange(); range.selectNodeContents(el);
+    Array.prototype.forEach.call(range.getClientRects(), function (r) { if (r.width) rects.push(r); });
+  });
+  var m = doc.getElementById('music');
+  if (m) rects.push(m.getBoundingClientRect());
+  Array.prototype.forEach.call(doc.querySelectorAll('#scene .slot, #scene .star'), function (el) {
+    var r = el.getBoundingClientRect();
+    if (r.width) pts.push([r.left, r.top], [r.right, r.top], [r.left, r.bottom], [r.right, r.bottom]);
+  });
+  return { rects: rects, tree: pts.length > 2 ? hull(pts) : [] };
+}
+/* доля круга, залезающая на занятое */
+function busy(o, cx, cy, r) {
+  var n = 0, all = 0, rr = r + 6;
+  for (var dy = -3; dy <= 3; dy++) for (var dx = -3; dx <= 3; dx++) {
+    if (dx * dx + dy * dy > 10) continue;
+    var x = cx + dx / 3 * rr, y = cy + dy / 3 * rr; all++;
+    if (x < 0 || x > W || y < 0 || y > H) { n += 2; continue; }
+    if (o.tree.length && inside(o.tree, x, y)) { n++; continue; }
+    for (var i = 0; i < o.rects.length; i++) { var q = o.rects[i]; if (x > q.left - 6 && x < q.right + 6 && y > q.top - 6 && y < q.bottom + 6) { n += 1.5; break; } }
+  }
+  return n / all;
+}
+function findSpot() {
+  var o = obstacles();
+  var sizes = phone ? [92, 80] : [clamp(W * .125, 140, 188), 130];
+  var best = null;
+  for (var s = 0; s < sizes.length; s++) {
+    var d = sizes[s], r = d / 2, free = [], x, y;
+    for (y = r + 8; y <= H - r - 8; y += 18) for (x = r + 8; x <= W - r - 8; x += 18) {
+      var b = busy(o, x, y, r);
+      if (b === 0) free.push([x, y]);
+      if (!best || b < best.b) best = { b: b, x: x, y: y, d: d };
+    }
+    if (free.length) {
+      var p = free[Math.random() * free.length | 0];
+      var ends = free.filter(function (q) {
+        var l = Math.hypot(q[0] - p[0], q[1] - p[1]);
+        return l > 40 && l < 220 && busy(o, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, r) === 0;
+      });
+      var q = ends.length ? ends[Math.random() * ends.length | 0] : p;
+      return { x: p[0], y: p[1], x1: q[0], y1: q[1], d: d };
+    }
+  }
+  return { x: best.x, y: best.y, x1: best.x, y1: best.y, d: best.d };
+}
+
+/* ---------- появление и уход станции ---------- */
+
+function appear() {
+  resize();
+  var s = findSpot();
+  if (!SHOWN) drawDamaged();
+  fighters();
+  star = { x: s.x, y: s.y, x0: s.x, y0: s.y, x1: s.x1, y1: s.y1, d: s.d, age: 0, touched: false, out: -1, jx: 0, jy: 0, pop: 0, emit: [] };
+  idle = 0;
+  wake();
+}
+function leave() { if (star && star.out < 0) star.out = 0; }
+
+/* ---------- частицы ---------- */
+
+function limit() { return phone ? 260 : 460; }
+function part(img, x, y, vx, vy, life, r0, r1, a, add, drag) {
+  if (parts.length >= limit()) parts.shift();
+  parts.push({ img: img, x: x, y: y, vx: vx, vy: vy, t: 0, life: life, r0: r0, r1: r1, a: a, add: add, drag: drag || 1 });
+}
+function burst(x, y, n, speed, r, life) {
+  for (var i = 0; i < n; i++) {
+    var a = rnd(0, TAU), v = rnd(.15, 1) * speed;
+    part(FIRE, x, y, Math.cos(a) * v, Math.sin(a) * v, rnd(.45, 1) * life, r * rnd(.5, 1), r * rnd(1.2, 2.2), 1, true, 2.2);
+  }
+}
+function sparks(x, y, n, speed) {
+  for (var i = 0; i < n; i++) {
+    var a = rnd(0, TAU), v = rnd(.35, 1) * speed;
+    part(WHITE, x, y, Math.cos(a) * v, Math.sin(a) * v, rnd(.2, .55), rnd(2, 3.6), .5, 1, true, 3);
+  }
+}
+function smoke(x, y, n, r) { for (var i = 0; i < n; i++) part(SMOKE, x + rnd(-r, r), y + rnd(-r, r), rnd(-14, 14), rnd(-30, -6), rnd(1, 2.2), r * .7, r * 2.4, .75, false, .6); }
+/* обломок: многоугольник, вырезанный из готового рисунка */
+function piece(img, pts, k, x, y, vx, vy, spin, life, grow) {
+  var xs = pts.map(function (p) { return p[0]; }), ys = pts.map(function (p) { return p[1]; });
+  var x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys), w = Math.ceil(Math.max.apply(null, xs) - x0), h = Math.ceil(Math.max.apply(null, ys) - y0);
+  if (w < 2 || h < 2) return;
+  var c = canvas(w, h), q = c.getContext('2d');
+  poly(q, pts.map(function (p) { return [p[0] - x0, p[1] - y0]; })); q.save(); q.clip(); q.drawImage(img, -x0, -y0); q.restore();
+  q.globalCompositeOperation = 'source-atop'; q.strokeStyle = '#ff8a2a'; q.lineWidth = 6; q.stroke();
+  bits.push({ cv: c, w: w * k, h: h * k, x: x + (x0 + w / 2 - img.width / 2) * k, y: y + (y0 + h / 2 - img.height / 2) * k, vx: vx, vy: vy, a: 0, va: spin, t: 0, life: life, grow: grow, trail: 0 });
+}
+
+/* ---------- вспышки ---------- */
+
+function screenFlash(alpha, dur, rgb) {
+  var now = performance.now();
+  if (rmq.matches || now - lastFlash < 500) return false;
+  if (screenFlashes) { var gap = now - lastFlash; if (minFlashGap === null || gap < minFlashGap) minFlashGap = gap; }
+  lastFlash = now; screenFlashes++;
+  flash = { a: Math.min(.35, alpha), t: 0, dur: dur, rgb: rgb };
+  if (flash.a > maxFlashAlpha) maxFlashAlpha = flash.a;
+  return true;
+}
+
+/* ---------- бой ---------- */
+
+function wanted() { return phone ? 5 : 8; }
+function alive() { var n = 0; ships.forEach(function (s) { if (!s.flee) n++; }); return n; }
+function waypoint(s) {
+  var m = phone ? 38 : 64, best = null, score = -1;
+  for (var i = 0; i < 7; i++) {
+    var x = rnd(m, W - m), y = rnd(m + (phone ? 20 : 10), H - m), near = 1e9;
+    ships.forEach(function (o) { if (o !== s) near = Math.min(near, Math.hypot(o.tx - x, o.ty - y)); });
+    if (star) near = Math.min(near, Math.hypot(star.x - x, star.y - y) - star.d * .35);
+    if (x > W - 90 && y < 90) near = -1;   // угол кнопки музыки
+    if (near > score) { score = near; best = [x, y]; }
+  }
+  s.tx = best[0]; s.ty = best[1]; s.tz = rnd(.35, 1); s.turn = rnd(1.3, 3.2);
+}
+function spawn(delay) {
+  var a = rnd(0, TAU), v = phone ? rnd(150, 240) : rnd(240, 420);
+  var s = { id: nextId++, x: star.x + Math.cos(a) * star.d * .15, y: star.y + Math.sin(a) * star.d * .15, vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+    z: .03, tx: 0, ty: 0, tz: 1, turn: 1, hp: 3, age: -(delay || 0), fire: rnd(.9, 2.8), hit: 0, roll: 0, spin: 0, flee: false, ph: rnd(0, TAU), die: -1 };
+  ships.push(s);
+  waypoint(s);
+}
+function width(s) { return (phone ? 74 : 124) * (.3 + .7 * s.z); }
+function radius(s) { return Math.max(26, width(s) * .5); }
+
+function startBattle() {
+  battle = true; spawnCd = 1.4;
+  var need = wanted() - alive();
+  for (var i = 0; i < need; i++) spawn(i * .07);
+  burst(star.x, star.y, 14, star.d * .9, star.d * .09, .6);
+}
+function endBattle() {
+  battle = false; bolts.length = 0;
+  ships.forEach(function (s) {
+    var dx = s.x - W / 2, dy = s.y - H / 2, l = Math.hypot(dx, dy) || 1;
+    s.flee = true; s.tx = W / 2 + dx / l * (W + H); s.ty = H / 2 + dy / l * (W + H); s.tz = .15;
+  });
+}
+function explodeShip(s) {
+  var i = ships.indexOf(s);
+  if (i < 0) return;
+  ships.splice(i, 1);
+  var w = width(s), k = w / 250, img = fighters()[2], sp = w * 1.9;
+  [[[0, 0], [78, 0], [96, 118], [70, 240], [0, 240], -1, -.4], [[188, 0], [280, 0], [280, 240], [204, 240], [180, 120], 1, -.25],
+   [[78, 60], [150, 66], [136, 130], [92, 164], [70, 120], -.35, .8], [[150, 66], [204, 90], [196, 176], [136, 130], [150, 100], .45, .6]].forEach(function (c) {
+    piece(img, c.slice(0, 5), k, s.x, s.y, c[5] * sp * rnd(.7, 1.3), c[6] * sp * rnd(.7, 1.3), rnd(-9, 9), rnd(.6, 1), .5);
+  });
+  burst(s.x, s.y, 16, w * 1.6, w * .22, .75);
+  sparks(s.x, s.y, 16, w * 4);
+  smoke(s.x, s.y, 4, w * .18);
+  spots.push({ x: s.x, y: s.y, r: w * 1.1, t: 0, dur: .28, img: WHITE, a: .8 });
+}
+function hitShip(s, x, y) {
+  idle = 0;
+  s.hp--; s.hit = .16; s.vx *= .3; s.vy *= .3; s.spin = rnd(5, 8) * (Math.random() < .5 ? -1 : 1);
+  sparks(x, y, 10, 260);
+  spots.push({ x: x, y: y, r: Math.max(18, width(s) * .35), t: 0, dur: .18, img: WHITE, a: .9 });
+  if (s.hp <= 0) explodeShip(s);
+  else burst(x, y, 5, 70, width(s) * .12, .45);
+}
+
+function hitStar(x, y) {
+  idle = 0;
+  star.touched = true;
+  clicks = Math.min(100, clicks + 1);
+  var r = star.d / 2, dx = star.x - x, dy = star.y - y, l = Math.hypot(dx, dy) || 1;
+  if (!rmq.matches) { star.jx = dx / l * (phone ? 5 : 8); star.jy = dy / l * (phone ? 5 : 8); star.pop = 1; }
+  sparks(x, y, 9, r * 3);
+  burst(x, y, 3, r * .6, r * .09, .4);
+  spots.push({ x: x, y: y, r: r * .36, t: 0, dur: .2, img: WHITE, a: .95 });
+  var lv = Math.min(9, Math.floor(clicks / 10));
+  if (lv > level) {
+    level = lv; drawDamaged();
+    var e = EMIT[lv - 1] || [0, 0], ex = star.x + e[0] * r, ey = star.y + e[1] * r;
+    burst(ex, ey, 18, r * 1.5, r * .16, .9);
+    sparks(ex, ey, 20, r * 5);
+    smoke(ex, ey, 5, r * .12);
+    shards(5, ex, ey, r);
+    rings.push({ x: ex, y: ey, t: 0, dur: .45, max: r * .9, w: 5, flat: 1 });
+  }
+  if (clicks >= 100) { explodeStar(); return; }
+  if (clicks >= 10 && !battle) startBattle();
+}
+function shards(n, x, y, r) {
+  for (var i = 0; i < n; i++) {
+    var cx = rnd(150, 360), cy = rnd(150, 360), s = rnd(16, 34), pts = [];
+    for (var j = 0; j < 4; j++) { var a = j / 4 * TAU + rnd(-.5, .5); pts.push([cx + Math.cos(a) * s * rnd(.5, 1), cy + Math.sin(a) * s * rnd(.5, 1)]); }
+    var an = rnd(0, TAU), v = rnd(.8, 2.4) * r;
+    piece(SHOWN, pts, r / SR, x - (cx - 256) * r / SR, y - (cy - 256) * r / SR, Math.cos(an) * v, Math.sin(an) * v, rnd(-7, 7), rnd(.6, 1.1), .3);
+  }
+}
+
+/* ---------- большой взрыв ---------- */
+
+function explodeStar() {
+  var x = star.x, y = star.y, r = star.d / 2, k = r / SR;
+  destroyed = true; battle = false; bolts.length = 0; boomT = 0; boomFlash = true; boomAt = { x: x, y: y, r: r };
+  /* станция раскалывается на куски из собственного рисунка */
+  var n = 11, an = [], i;
+  for (i = 0; i < n; i++) an.push(i / n * TAU + rnd(-.18, .18));
+  for (i = 0; i < n; i++) {
+    var a0 = an[i], a1 = i + 1 < n ? an[i + 1] : an[0] + TAU, mid = (a0 + a1) / 2, cut0 = SR * rnd(.4, .7), cut1 = SR * rnd(.4, .7);
+    var P = function (a, d) { return [256 + Math.cos(a) * d, 256 + Math.sin(a) * d]; };
+    [[P(a0, 6), P(a0, cut0), P(mid, (cut0 + cut1) / 2 * rnd(.8, 1.2)), P(a1, cut1), P(a1, 6)],
+     [P(a0, cut0), P(a0, SR + 6), P(mid, SR + 6), P(a1, SR + 6), P(a1, cut1), P(mid, (cut0 + cut1) / 2)]].forEach(function (pts, ring) {
+      var v = r * (ring ? rnd(2.2, 3.8) : rnd(.9, 2));
+      piece(SHOWN, pts, k, x, y, Math.cos(mid) * v, Math.sin(mid) * v, rnd(-4, 4), rnd(1.8, 3), rnd(.15, .8));
+    });
+  }
+  burst(x, y, phone ? 55 : 90, r * 4.4, r * .34, 1.5);
+  burst(x, y, 24, r * 1.2, r * .6, 1.1);
+  sparks(x, y, phone ? 60 : 120, r * 10);
+  smoke(x, y, 22, r * .42);
+  spots.push({ x: x, y: y, r: r * 3.4, t: 0, dur: .9, img: WHITE, a: rmq.matches ? .35 : .85 });
+  var far = Math.max(W, H);
+  rings.push({ x: x, y: y, t: 0, dur: 1.5, max: far * .95, w: 16, flat: 1 });
+  rings.push({ x: x, y: y, t: -.12, dur: 1.7, max: far * .8, w: 11, flat: .26 });
+  rings.push({ x: x, y: y, t: -.4, dur: 1.2, max: r * 5, w: 8, flat: 1 });
+  [.28, .6, .95].forEach(function (t) {
+    later.push({ t: t, fn: function () {
+      var px = x + rnd(-1.6, 1.6) * r, py = y + rnd(-1.6, 1.6) * r;
+      burst(px, py, 20, r * 1.8, r * .24, .9); sparks(px, py, 18, r * 5);
+      spots.push({ x: px, y: py, r: r * .9, t: 0, dur: .35, img: WHITE, a: .85 });
+    } });
+  });
+  ships.forEach(function (s, j) { s.die = .25 + j * .17; });
+  if (!rmq.matches) shake = 14;
+  star = null;
+}
+
+/* ---------- шаг ---------- */
+
+/* dt: шаг движения, не больше 50 мс. real: настоящее время для сроков, чтобы на медленном телефоне 25 и 30 с не растягивались */
+function update(dt, real) {
+  var i, s, r;
+  if (star) {
+    star.age += real;
+    idle += real;
+    if (star.out >= 0) {
+      star.out += real;
+      if (star.out > 3) { star = null; waitLeft = rnd(90, 150); }
+    } else if (!star.touched) {
+      var u = clamp(star.age / 60, 0, 1);
+      star.x = star.x0 + (star.x1 - star.x0) * u; star.y = star.y0 + (star.y1 - star.y0) * u + Math.sin(star.age * .7) * 3;
+      if (star.age >= 60) leave();
+    } else if (idle >= 30) leave();
+    if (battle && idle >= 25) endBattle();
+  }
+  if (star) {
+    r = star.d / 2;
+    star.jx *= Math.pow(.0005, dt); star.jy *= Math.pow(.0005, dt); star.pop *= Math.pow(.002, dt);
+    if (star.out < 0) for (i = 0; i < level; i++) {
+      var e = EMIT[i];
+      if (!e) continue;
+      var ex = star.x + e[0] * r, ey = star.y + e[1] * r;
+      if (Math.random() < e[2] * 1.8 * dt) part(FIRE, ex + rnd(-.07, .07) * r, ey + rnd(-.07, .07) * r, rnd(-10, 10), rnd(-.7, -.2) * r, rnd(.4, .85), r * .19, r * .04, .95, true);
+      if (Math.random() < e[3] * 1.5 * dt) part(SMOKE, ex, ey, rnd(-.1, .22) * r, rnd(-.6, -.25) * r, rnd(1.6, 2.8), r * .12, r * .46, .85, false);
+    }
+  }
+
+  /* истребители */
+  if (battle && star) {
+    spawnCd -= dt;
+    if (spawnCd <= 0 && alive() < wanted()) { spawn(0); spawnCd = 1.2; }
+  }
+  var maxV = phone ? 130 : 230;
+  for (i = ships.length - 1; i >= 0; i--) {
+    s = ships[i];
+    if (s.die >= 0) { s.die -= dt; if (s.die < 0) { explodeShip(s); continue; } }
+    s.age += dt;
+    if (s.age < 0) continue;
+    s.hit = Math.max(0, s.hit - dt);
+    s.roll += s.spin * dt; s.spin -= s.roll * 40 * dt; s.spin *= Math.pow(.01, dt); s.roll *= Math.pow(.2, dt);
+    s.turn -= dt;
+    if (s.turn <= 0 && !s.flee) waypoint(s);
+    s.vx += ((s.tx - s.x) * (s.flee ? .5 : 1.5) - s.vx * 1.7) * dt;
+    s.vy += ((s.ty - s.y) * (s.flee ? .5 : 1.5) - s.vy * 1.7) * dt;
+    var v = Math.hypot(s.vx, s.vy), cap = s.flee ? maxV * 3 : s.age < .8 ? maxV * 2 : maxV;
+    if (v > cap) { s.vx *= cap / v; s.vy *= cap / v; }
+    s.x += s.vx * dt; s.y += s.vy * dt;
+    s.z += (s.tz - s.z) * Math.min(1, dt * 1.1);
+    if (!s.flee) { r = width(s) * .45; s.x = clamp(s.x, r, W - r); s.y = clamp(s.y, r, H - r); }
+    else if (s.x < -90 || s.x > W + 90 || s.y < -90 || s.y > H + 90) { ships.splice(i, 1); continue; }
+    if (s.hp < 3 && Math.random() < (3 - s.hp) * 9 * dt) part(SMOKE, s.x - width(s) * .25, s.y, rnd(-8, 8), rnd(-24, -6), rnd(.5, 1), width(s) * .06, width(s) * .2, .85, false);
+    if (s.hp < 2 && Math.random() < 14 * dt) part(FIRE, s.x + rnd(.05, .35) * width(s), s.y + rnd(.05, .2) * width(s), rnd(-10, 10), rnd(-30, -6), rnd(.2, .45), width(s) * .12, 1, .95, true);
+    /* выстрел прямо в экран */
+    if (battle && !s.flee && s.die < 0 && s.age > .8) {
+      s.fire -= dt;
+      if (s.fire <= 0 && shotCd <= 0 && bolts.length < (phone ? 4 : 7)) {
+        var x0 = s.x, y0 = s.y + width(s) * .17;
+        bolts.push({ x0: x0, y0: y0, x1: clamp(x0 + rnd(-.2, .2) * W, 20, W - 20), y1: clamp(y0 + rnd(-.1, .24) * H, 40, H - 30),
+          t: 0, dur: rnd(1, 1.35), w: width(s) });
+        s.fire = rnd(1.8, 3.8); shotCd = phone ? .5 : .4; shotsFired++;
+        spots.push({ x: x0, y: y0, r: width(s) * .3, t: 0, dur: .12, img: BOLT, a: 1 });
+      }
+    }
+  }
+  shotCd -= dt;
+  for (i = bolts.length - 1; i >= 0; i--) {
+    var b = bolts[i];
+    b.t += dt;
+    if (b.t < b.dur) continue;
+    bolts.splice(i, 1);
+    var R = phone ? 68 : 112;
+    spots.push({ x: b.x1, y: b.y1, r: R, t: 0, dur: .34, img: BOLT, a: rmq.matches ? .45 : .8, hit: true, seed: rnd(0, TAU) });
+    screenFlash(.1, .2, '150,255,170');
+    if (!rmq.matches) shake = Math.max(shake, phone ? 3 : 5);
+  }
+
+  /* частицы, обломки, кольца, вспышки */
+  for (i = parts.length - 1; i >= 0; i--) {
+    var p = parts[i];
+    p.t += dt;
+    if (p.t >= p.life) { parts.splice(i, 1); continue; }
+    var f = Math.pow(1 / (1 + p.drag), dt);
+    p.vx *= f; p.vy *= f; p.x += p.vx * dt; p.y += p.vy * dt;
+  }
+  for (i = bits.length - 1; i >= 0; i--) {
+    var q = bits[i];
+    q.t += dt;
+    if (q.t >= q.life) { bits.splice(i, 1); continue; }
+    q.x += q.vx * dt; q.y += q.vy * dt; q.a += q.va * dt; q.vx *= Math.pow(.62, dt); q.vy *= Math.pow(.62, dt);
+    q.trail -= dt;
+    if (q.trail <= 0 && q.w > 14) { q.trail = .09; part(FIRE, q.x, q.y, 0, 0, .35, q.w * .22, 1, .7, true); }
+  }
+  for (i = rings.length - 1; i >= 0; i--) { rings[i].t += dt; if (rings[i].t >= rings[i].dur) rings.splice(i, 1); }
+  for (i = spots.length - 1; i >= 0; i--) { spots[i].t += dt; if (spots[i].t >= spots[i].dur) spots.splice(i, 1); }
+  for (i = later.length - 1; i >= 0; i--) { later[i].t -= dt; if (later[i].t <= 0) { later[i].fn(); later.splice(i, 1); } }
+  if (flash) { flash.t += dt; if (flash.t >= flash.dur) flash = null; }
+  if (boomT >= 0) {
+    boomT += dt;
+    if (boomFlash && (screenFlash(.34, .7, '255,238,205') || rmq.matches || boomT > .8)) boomFlash = false;
+    if (boomT > 4.5) boomT = -1;
+  }
+  shake *= Math.pow(.004, dt);
+}
+
+/* ---------- кадр ---------- */
+
+function draw() {
+  var i, s;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, cv.width, cv.height);
+  var ox = 0, oy = 0;
+  if (shake > .5) { ox = rnd(-shake, shake); oy = rnd(-shake, shake); }
+  g.setTransform(dpr, 0, 0, dpr, ox * dpr, oy * dpr);
+
+  if (star) {
+    var a = Math.min(1, star.age / 1.1), sc = .7 + .3 * a, x = star.x + star.jx, y = star.y + star.jy;
+    if (star.out >= 0) { var o = star.out / 3; a *= 1 - o; sc *= 1 - .55 * o; y -= o * o * 60; }
+    var d = star.d * sc * (1 + star.pop * .035), k = d / (SR * 2);
+    g.globalAlpha = a;
+    g.drawImage(SHOWN, x - SPR / 2 * k, y - SPR / 2 * k, SPR * k, SPR * k);
+    if (level >= 3) {                      // дышащий жар из пробоин
+      g.globalCompositeOperation = 'lighter';
+      var beat = .75 + .25 * Math.sin(star.age * 7);
+      for (i = 2; i < level; i++) {
+        var e = EMIT[i];
+        if (e && e[2]) dab(FIRE, x + e[0] * d / 2, y + e[1] * d / 2, d * (i === 8 ? .3 : .11), a * (i === 8 ? .6 : .4) * beat);
+      }
+      g.globalCompositeOperation = 'source-over';
+    }
+  }
+
+  for (i = 0; i < parts.length; i++) {
+    var p = parts[i];
+    if (p.add) continue;
+    var u = p.t / p.life;
+    dab(p.img, p.x, p.y, p.r0 + (p.r1 - p.r0) * u, p.a * Math.min(1, u * 6) * (1 - u));
+  }
+
+  ships.slice().sort(function (m, n) { return m.z - n.z; }).forEach(function (s) {
+    if (s.age < 0) return;
+    var w = width(s), img = fighters()[3 - s.hp] || fighters()[2], k = w / 250;
+    g.save();
+    g.globalAlpha = Math.min(1, s.age * 5) * (.72 + .28 * s.z);
+    g.translate(s.x, s.y + Math.sin(s.age * 3 + s.ph) * 2);
+    g.rotate(clamp(s.vx / 700, -.34, .34) + s.roll * .35);
+    g.scale(1 - Math.min(.28, Math.abs(s.vx) / 900), 1);
+    g.drawImage(img, -140 * k, -120 * k, 280 * k, 240 * k);
+    if (s.hit > 0) { g.globalCompositeOperation = 'lighter'; g.drawImage(img, -140 * k, -120 * k, 280 * k, 240 * k); dab(WHITE, 0, 0, w * .5, s.hit * 5); }
+    g.restore();
+  });
+
+  /* обломки */
+  for (i = 0; i < bits.length; i++) {
+    var q = bits[i], left = 1 - q.t / q.life, gr = 1 + q.grow * q.t;
+    g.save(); g.globalAlpha = Math.min(1, left * 2.2); g.translate(q.x, q.y); g.rotate(q.a);
+    g.drawImage(q.cv, -q.w * gr / 2, -q.h * gr / 2, q.w * gr, q.h * gr); g.restore();
+  }
+
+  g.globalCompositeOperation = 'lighter';
+  for (i = 0; i < parts.length; i++) {
+    var f = parts[i];
+    if (!f.add) continue;
+    var uf = f.t / f.life;
+    dab(f.img, f.x, f.y, f.r0 + (f.r1 - f.r0) * uf, f.a * (1 - uf * uf));
+  }
+  /* заряды: растут и расходятся, будто летят в стекло */
+  g.lineCap = 'round';
+  for (i = 0; i < bolts.length; i++) {
+    var b = bolts[i], t = b.t / b.dur;
+    var at = function (v) { var e = Math.pow(Math.max(0, v), 2.3); return { x: b.x0 + (b.x1 - b.x0) * e, y: b.y0 + (b.y1 - b.y0) * e, e: e }; };
+    var head = at(t), tail = at(t - .16);
+    var rr = 2.5 + (phone ? 15 : 24) * head.e, gap = b.w * .11 + (phone ? 22 : 46) * head.e;
+    [-1, 1].forEach(function (side) {
+      var hx = head.x + side * gap, hy = head.y, tx = tail.x + side * (b.w * .11 + (gap - b.w * .11) * .45), ty = tail.y;
+      g.globalAlpha = .55; g.strokeStyle = '#3ce86c'; g.lineWidth = rr * .8;
+      g.beginPath(); g.moveTo(tx, ty); g.lineTo(hx, hy); g.stroke();
+      g.globalAlpha = .9; g.strokeStyle = '#dcffe0'; g.lineWidth = rr * .26; g.stroke();
+      dab(BOLT, hx, hy, rr * 1.7, 1);
+    });
+  }
+  for (i = 0; i < spots.length; i++) {
+    var sp = spots[i], k1 = sp.t / sp.dur, fade = 1 - k1;
+    dab(sp.img, sp.x, sp.y, sp.r * (.55 + .6 * Math.sqrt(k1)), sp.a * fade);
+    if (sp.hit) {
+      dab(WHITE, sp.x, sp.y, sp.r * .3, sp.a * fade);
+      g.globalAlpha = fade * .8; g.strokeStyle = '#d6ffdc'; g.lineWidth = 2;
+      for (var j = 0; j < 7; j++) {
+        var an = sp.seed + j * .9 + Math.sin(sp.seed * 9 + j) * .4, r0 = sp.r * .16, r1 = sp.r * (.35 + .45 * Math.abs(Math.sin(sp.seed * 5 + j * 2))) * (.6 + k1);
+        g.beginPath(); g.moveTo(sp.x + Math.cos(an) * r0, sp.y + Math.sin(an) * r0); g.lineTo(sp.x + Math.cos(an) * r1, sp.y + Math.sin(an) * r1); g.stroke();
+      }
+    }
+  }
+  for (i = 0; i < rings.length; i++) {
+    var rg = rings[i];
+    if (rg.t < 0) continue;
+    var kk = rg.t / rg.dur, rad = rg.max * (1 - Math.pow(1 - kk, 2.4));
+    g.beginPath(); g.ellipse(rg.x, rg.y, rad, rad * rg.flat, rg.flat < 1 ? -.28 : 0, 0, TAU);
+    [[5.5, .07, '#ff6a1e'], [2.8, .15, '#ff8f36'], [1.2, .34, '#ffc276'], [.35, .85, '#fff0d0']].forEach(function (l) {
+      g.globalAlpha = (1 - kk) * l[1]; g.strokeStyle = l[2]; g.lineWidth = rg.w * l[0] * (1 - kk * .7) + 1; g.stroke();
+    });
+  }
+  g.globalCompositeOperation = 'source-over';
+  if (flash && !rmq.matches) {
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalAlpha = 1;
+    g.fillStyle = 'rgba(' + flash.rgb + ',' + (flash.a * (1 - flash.t / flash.dur)).toFixed(3) + ')';
+    g.fillRect(0, 0, cv.width, cv.height);
+  }
+  g.globalAlpha = 1;
+}
+
+/* ---------- цикл и паузы ---------- */
+
+function overlayOpen() { var o = doc.getElementById('overlay'); return !!o && !o.hidden; }
+function paused() { return doc.hidden || overlayOpen(); }
+function busyNow() { return !!(star || ships.length || bolts.length || parts.length || bits.length || spots.length || rings.length || later.length || flash || boomT >= 0); }
+
+var raf = 0, last = 0;
+function frame(ts) {
+  raf = 0;
+  var held = paused();
+  doc.documentElement.classList.toggle('ds-touch', !held && !!(star || battle));
+  if (!held) {
+    var real = last ? Math.min(.25, Math.max(0, (ts - last) / 1000)) : .016;
+    update(Math.min(.05, real), real);
+    draw();
+  }
+  last = held ? 0 : ts;
+  if (busyNow()) raf = requestAnimationFrame(frame);
+  else sleep();
+}
+function wake() { cv.style.display = 'block'; if (!raf) { last = 0; raf = requestAnimationFrame(frame); } }
+function sleep() { cv.style.display = 'none'; doc.documentElement.classList.remove('ds-touch'); last = 0; }
+
+/* пока станции нет, время ожидания считаем редким таймером: без кадров впустую */
+var tick = performance.now();
+setInterval(function () {
+  var now = performance.now(), dt = Math.min(.5, (now - tick) / 1000);
+  tick = now;
+  if (destroyed || star || paused()) return;
+  waitLeft -= dt;
+  if (waitLeft <= 0) appear();
+}, 200);
+
+/* ---------- нажатия ---------- */
+
+var swallow = null;
+window.addEventListener('pointerdown', function (e) {
+  swallow = null;
+  if (e.button > 0 || paused() || (!star && !ships.length)) return;
+  var t = e.target;
+  if (t && t.closest && t.closest('#music, .overlay')) return;
+  var x = e.clientX, y = e.clientY, found = null;
+  ships.forEach(function (s) {
+    if (s.age > .45 && s.die < 0 && Math.hypot(s.x - x, s.y - y) <= radius(s) && (!found || s.z > found.z)) found = s;
+  });
+  if (found) hitShip(found, x, y);
+  else if (star && star.out < 1.5 && Math.hypot(star.x - x, star.y - y) <= Math.max(26, star.d / 2)) {
+    if (star.out >= 0) star.out = -1;      // поймали на уходе
+    hitStar(x, y);
+  } else return;
+  e.preventDefault();
+  e.stopPropagation();
+  swallow = { x: x, y: y, at: performance.now() };
+  wake();
+}, true);
+/* щелчок после попадания не должен дойти до ели. Слушаем на document: музыка по первому нажатию (main.js) успевает сработать */
+doc.addEventListener('click', function (e) {
+  if (!swallow || !e.detail) return;
+  var s = swallow; swallow = null;
+  if (performance.now() - s.at > 1500 || Math.hypot(e.clientX - s.x, e.clientY - s.y) > 40) return;
+  e.preventDefault();
+  e.stopPropagation();
+}, true);
+doc.addEventListener('dblclick', function (e) { if (star || battle) e.preventDefault(); }, true);
+
+var rt = null;
+window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 150); });
+resize();
+
+window.DeathStar = {
+  state: function () {
+    return {
+      clicks: clicks, damage: level, destroyed: destroyed, visible: !!star, leaving: !!star && star.out >= 0,
+      fighting: battle, paused: paused(),
+      star: star ? { x: star.x, y: star.y, r: star.d / 2 } : null,
+      boom: boomAt,
+      ships: ships.filter(function (s) { return !s.flee && s.age >= 0; }).map(function (s) {
+        return { id: s.id, x: s.x, y: s.y, r: radius(s), hp: s.hp, z: s.z, ready: s.age > .45 && s.die < 0 };
+      }),
+      shotsFired: shotsFired, bolts: bolts.length, screenFlashes: screenFlashes, minFlashGap: minFlashGap, maxFlashAlpha: maxFlashAlpha,
+      particles: parts.length, pieces: bits.length, active: !!raf
+    };
+  }
+};
 })();
 
 </script>

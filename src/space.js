@@ -292,7 +292,7 @@
   }
 
   function drawShoot(t) {
-    if (!nextShoot) nextShoot = t + (reduced ? 20000 : 1200 + Math.random() * 1800);
+    if (!nextShoot) nextShoot = t + (reduced ? 20000 : 4000 + Math.random() * 2000);
     if (!shoot && t >= nextShoot) {
       var tall = H > W;
       if (t - nextShoot < 1500) {
@@ -305,7 +305,7 @@
           run: (150 + Math.random() * 170) * D
         };
       }
-      nextShoot = t + (reduced ? 30000 + Math.random() * 20000 : 3000 + Math.random() * 4500);
+      nextShoot = t + (reduced ? 30000 + Math.random() * 20000 : 8000 + Math.random() * 7000);
     }
     if (!shoot) return;
     var f = (t - shoot.t0) / shoot.dur;
@@ -363,7 +363,7 @@
   }
 
   function drawSatellite(t, ox, oy) {
-    var f = ((t + 7000) % 46000) / 30000;        // 30 с пролёт, 16 с пауза
+    var f = ((t + 7000) % 100000) / 30000;       // 30 с пролёт, 70 с пауза
     if (f > 1 || !satSprite) return;
     var tall = H > W;
     var x0 = W * 1.04, y0 = H * (tall ? 0.47 : 0.44), x1 = W * (tall ? -0.04 : 0.40), y1 = H * (tall ? 0.27 : -0.04);

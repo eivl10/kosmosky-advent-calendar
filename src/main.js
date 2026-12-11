@@ -7,14 +7,14 @@ var MUSIC_FILE = 'music.m4a';
 
 var L = window.LANG, TEXT = L.TEXT, GIFTS = L.GIFTS, EGGS = L.EGGS;
 var ASSETS = window.ASSETS || { orn: {}, sky: {} };
-/* Какая коробка (слева направо, сверху вниз) прячет какой подарок из списка GIFTS (номер с нуля). Порядок фиксированный. */
+/* Какая ячейка прячет какой подарок из списка GIFTS (номер с нуля): слоты 0-5 коробки на ветках, 6-17 игрушки. Порядок фиксированный. */
 var SLOT_GIFT = [9,3,17,0,12,5, 7,14,1,10,4,16, 2,13,8,6,15,11];
-/* Дни декабря, в коробках которых живёт пришелец. */
+/* Дни декабря, в ячейках которых живёт пришелец. */
 var ALIEN_DAYS = [15, 17, 20, 23, 26, 29];
 /* Звукоряд: натуральный соль минор, 15 нот от G3 до G5. */
 var SCALE = [196.00,220.00,233.08,261.63,293.66,311.13,349.23,392.00,440.00,466.16,523.25,587.33,622.25,698.46,783.99];
 var BASS = [98.00, 77.78, 87.31, 73.42];
-/* Постоянная нота каждой коробки и открывающейся игрушки: слоты 0-5 на ветках, 6-17 под елью. Соседи не совпадают. */
+/* Постоянная нота каждой ячейки. Соседи не совпадают, все 15 нот заняты. */
 var SLOT_NOTE = [11,12,14,7,9,13, 4,6,2,0,3,1, 10,8,5,2,0,4];
 /* арпеджио: открытый подарок, секретный приз, звезда */
 var ARP_OPEN = [0,2,4,7,9,11,14], ARP_EGG = [4,7,9,11,14], ARP_STAR = [0,4,7,9,11,14,11,14];
@@ -39,7 +39,7 @@ function phase(key) { return key < FIRST ? 'before' : (key > LAST ? 'after' : 'a
 function dateLabel(iso) { return TEXT.dateFmt.replace('{d}', +iso.slice(8, 10)).replace('{m}', TEXT.months[+iso.slice(5, 7) - 1]); }
 function tpl(s, date) { return s.replace('{date}', date); }
 
-var shownKey = null, cur = null, lastFocus = null, toastT = null, busy = false, flashed = false, tap = { i: -1, n: 0, t: 0 };
+var shownKey = null, cur = null, lastFocus = null, toastT = null, popping = {}, flashed = false, tap = { i: -1, n: 0, t: 0 }, giftT = null;
 
 /* ---------- звук ---------- */
 var AC = null, master = null, echo = null, sfxBus = null, musicBus = null, musicEcho = null,noiseBuf = null, musicOn = false, mTimer = null, mNext = 0, mStep = 0, mIdx = 7;
@@ -93,7 +93,7 @@ function playIndex(i) {
   if (!audio()) return;
   if (AC.state !== 'running') AC.resume();
   i = Math.max(0, Math.min(SCALE.length - 1, i));
-  pluck(SCALE[i], AC.currentTime + .005, .34, sfxBus, .3);
+  pluck(SCALE[i], AC.currentTime + .005, .34, sfxBus, 0); /* ноты предметов без эха */
 }
 /* для Sky: x в координатах сцены 760, слева ниже, справа выше */
 function playNote(x) { playIndex(Math.floor((x - 60) / 640 * SCALE.length) + (Math.random() < .35 ? (Math.random() < .5 ? -1 : 1) : 0)); }
@@ -101,7 +101,7 @@ function playArp(seq) {
   if (!audio()) return;
   if (AC.state !== 'running') AC.resume();
   var t = AC.currentTime + .01;
-  seq.forEach(function (n, k) { pluck(SCALE[n], t + k * .13, .26, sfxBus, .35); });
+  seq.forEach(function (n, k) { pluck(SCALE[n], t + k * .13, .26, sfxBus, 0); });
 }
 var STEP = .74;
 function musicTick() {
@@ -253,7 +253,7 @@ function boxState(i) {
 function renderBoxes() {
   for (var i = 0; i < SLOT_GIFT.length; i++) {
     var st = boxState(i), g = GIFTS[SLOT_GIFT[i]], alien = alienVariant(g) >= 0, gone = st === 'today' && alienSeen(todayKey());
-    Station.setBox(i, st, st === 'past' ? TEXT.boxEmpty : TEXT.boxLabel);
+    Station.setBox(i, st, st === 'past' ? TEXT.boxEmpty : (st === 'opened' ? tpl(TEXT.giftFor, dateLabel(g.date)) : TEXT.boxLabel));
     if (alien && gone) Station.box(i).el.classList.add('waiting');
     Station.haunt(i, alien && st !== 'opened' && !gone); /* чудик подглядывает, пока сидит внутри */
   }
@@ -319,7 +319,7 @@ function copyCode() {
   } else copyDone(legacyCopy(cur.code));
 }
 
-/* ---------- коробки и пришельцы ---------- */
+/* ---------- адвент-ячейки и пришельцы ---------- */
 function alienVariant(g) { var n = ALIEN_DAYS.indexOf(+g.date.slice(8, 10)); return n < 0 ? -1 : n % 3; }
 function showGift(g) { openDialog(tpl(TEXT.giftFor, dateLabel(g.date)), g); }
 function maybeFlash() {
@@ -332,7 +332,7 @@ function maybeFlash() {
 }
 function popAlien(i, variant, done) {
   var node = Station.box(i).el, finished = false;
-  busy = true;
+  popping[i] = true; /* занята только эта ячейка */
   Station.calm(i);
   Station.popLid(i, true);
   var closeT = null;
@@ -341,7 +341,7 @@ function popAlien(i, variant, done) {
     finished = true;
     clearTimeout(closeT);
     Station.popLid(i, false);
-    busy = false;
+    delete popping[i];
     done();
     maybeFlash();
   }
@@ -354,17 +354,41 @@ function popAlien(i, variant, done) {
     else setTimeout(finish, 1800);
   }, RM ? 0 : 160);
 }
-function onBox(i) {
-  if (busy) return;
+/* три тапа подряд по одной секретной ячейке, между тапами меньше 700 мс */
+function tripleTap(i, egg) {
+  if (egg < 0) { tap.i = -1; return 0; }
+  var now = Date.now();
+  if (tap.i === i && now - tap.t < 700) tap.n++; else { tap.i = i; tap.n = 1; }
+  tap.t = now;
+  return tap.n;
+}
+function openEgg(i, egg) {
+  var b = Station.box(i);
+  playArp(ARP_EGG);
+  Station.pulse(i);
+  Station.burst(b.x, b.mid, 18);
+  setTimeout(function () { openDialog(TEXT.eggLabel, EGGS[egg]); }, RM ? 0 : 450);
+}
+/* один обработчик на все 18 ячеек */
+function onCell(i) {
+  if (popping[i]) return; /* по этой ячейке уже идёт пришелец; остальные свободны */
   var key = todayKey(), ph = phase(key), g = GIFTS[SLOT_GIFT[i]], b = Station.box(i);
   var variant = alienVariant(g), isToday = ph === 'active' && g.date === key, isOpen = b.el.classList.contains('open');
+  var taps = tripleTap(i, b.egg);
+  if (taps > 1) clearTimeout(giftT); /* идёт серия тапов: окно подарка подождёт */
+  Station.calm(i);
+  Station.swing(i);
+  if (taps >= 3 && ph === 'active') { tap.i = -1; openEgg(i, b.egg); return; }
   function usual() {
     if (ph === 'before') { Station.shake(i); toast(tpl(TEXT.toastBefore, dateLabel(FIRST))); return; }
     if (ph === 'after') { toast(TEXT.toastAfter); return; }
     if (g.date < key) { toast(TEXT.toastPast); return; }
     Station.shake(i); toast(tpl(TEXT.toastFuture, dateLabel(g.date)));
   }
-  Station.calm(i);
+  function gift(ms) { /* у секретной ячейки окно ждёт, не будет ли следующего тапа */
+    if (b.egg >= 0) { clearTimeout(giftT); giftT = setTimeout(function () { showGift(g); }, 720); return; }
+    if (ms) setTimeout(function () { showGift(g); }, ms); else showGift(g);
+  }
   playIndex(SLOT_NOTE[i]);
   if (variant >= 0 && !(isOpen || (isToday && alienSeen(key)))) {
     popAlien(i, variant, function () {
@@ -376,33 +400,15 @@ function onBox(i) {
     return;
   }
   if (!isToday) { usual(); return; }
-  if (isOpen) { showGift(g); return; }
+  if (isOpen) { gift(0); return; }
   markTaken(g.date);
-  Station.openBox(i, TEXT.boxLabel);
+  Station.openBox(i, tpl(TEXT.giftFor, dateLabel(g.date)));
   playArp(ARP_OPEN);
-  setTimeout(function () { showGift(g); }, RM ? 0 : 650);
+  gift(RM ? 0 : 650);
 }
-/* украшение на ели: чем больше инструмент, тем ниже; диаметры от 46 до 84 */
-function ornNote(d) { return Math.round((84 - d) / 38 * (SCALE.length - 1)); }
 function onStar() {
   playArp(ARP_STAR);
   Station.starWave();
-}
-function onOrn(i) {
-  var o = Station.orn(i), now = Date.now();
-  Station.swing(i);
-  Station.tag(i);
-  Station.ripple(o.x, o.y, o.d / 2);
-  if (tap.i === i && now - tap.t < 700) tap.n++; else { tap.i = i; tap.n = 1; }
-  tap.t = now;
-  var note = ornNote(o.d);
-  if (tap.n < 3) { playIndex(note); return; }
-  tap.n = 0; tap.i = -1;
-  if (o.egg < 0 || phase(todayKey()) !== 'active') { playIndex(note); return; }
-  playArp(ARP_EGG);
-  Station.pulse(i);
-  Station.burst(o.x, o.y, 18);
-  setTimeout(function () { openDialog(TEXT.eggLabel, EGGS[o.egg]); }, RM ? 0 : 450);
 }
 
 /* ---------- размеры и цикл кадров ---------- */
@@ -450,9 +456,6 @@ document.addEventListener('visibilitychange', function () {
 /* ---------- запуск ---------- */
 Station.init($('scene'), { assets: ASSETS, lang: L.htmlLang, reducedMotion: RM, starLabel: TEXT.starLabel });
 SLOT_NOTE.forEach(function (n, i) { Station.box(i).el.setAttribute('data-note', n); });
-Array.prototype.forEach.call(Station.rig().querySelectorAll('.orn'), function (el) {
-  el.setAttribute('data-note', ornNote(Station.orn(+el.getAttribute('data-orn')).d));
-});
 if (ASSETS.orn.nw15) $('dEmblem').src = ASSETS.orn.nw15.src;
 refresh();
 if (window.Space) { spaceOn = true; window.Space.init($('space'), { reducedMotion: RM }); }
@@ -469,9 +472,7 @@ if (window.SkyPal) {
 Station.rig().addEventListener('click', function (e) {
   if (e.target.closest('.star')) { onStar(); return; }
   var box = e.target.closest('.box');
-  if (box) { onBox(+box.getAttribute('data-slot')); return; }
-  var o = e.target.closest('.orn');
-  if (o) onOrn(+o.getAttribute('data-orn'));
+  if (box) onCell(+box.getAttribute('data-slot'));
 });
 $('music').addEventListener('click', musicButton);
 if (store('kosmo-advent-music') !== '0') GESTURES.forEach(function (n) { document.addEventListener(n, firstGesture, true); });

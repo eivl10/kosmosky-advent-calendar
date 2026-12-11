@@ -8,6 +8,7 @@ if (!c || !c.getContext) return;
 var screen = c.getContext('2d'), g = screen, W = 0, H = 0, dpr = 1;
 var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var param = (/[?&]fly=([a-z]+)/.exec(location.search) || [])[1];
+if (param === 'deathstar') param = undefined;   // Звезду смерти целиком ведёт deathstar.js
 var TAU = Math.PI * 2;
 
 function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -93,37 +94,6 @@ var SHIPS = {
     path('M28,6 L32,18 L39,17 L48,5 Z', '#252a3b', '#454d66', .8);
     line([[-47, 6.5], [-18, 6.5]], '#6d7690', 1);
     line([[28, 6.5], [47, 5.5]], '#6d7690', 1);
-  },
-  /* боевая станция: шар, экваториальный жёлоб, вогнутая тарелка орудия, панели, огни */
-  deathstar: function () {
-    var R = 36;
-    oval(0, 0, R, R, ball(14, -17, 4, -5, 44, [0, '#d9dee9', .5, '#99a1b4', 1, '#4a5164']));
-    g.save(); g.beginPath(); g.arc(0, 0, R, 0, TAU); g.clip();
-    var s = 7;
-    function r() { s = (s * 16807) % 2147483647; return s / 2147483647; }
-    for (var i = 0; i < 170; i++) {
-      var x = r() * 72 - 36, y = Math.round((r() * 72 - 36) / 4.5) * 4.5;
-      g.fillStyle = r() < .55 ? 'rgba(30,36,54,.28)' : 'rgba(240,245,255,.2)';
-      g.fillRect(x, y, 2 + r() * 7, 1.6 + r() * 2.4);
-    }
-    [-27, -18, -8, 14, 23, 30].forEach(function (y) {
-      g.beginPath(); g.moveTo(-37, y - 2); g.quadraticCurveTo(0, y + 3, 37, y - 2); g.strokeStyle = 'rgba(25,30,48,.45)'; g.lineWidth = .8; g.stroke();
-    });
-    /* жёлоб */
-    g.beginPath(); g.moveTo(-37, 0); g.quadraticCurveTo(0, 9, 37, 0); g.strokeStyle = '#161a27'; g.lineWidth = 3.6; g.stroke();
-    g.beginPath(); g.moveTo(-37, 2.4); g.quadraticCurveTo(0, 11.4, 37, 2.4); g.strokeStyle = 'rgba(232,238,252,.7)'; g.lineWidth = 1; g.stroke();
-    /* тень со стороны, противоположной свету */
-    oval(0, 0, R + 1, R + 1, stops(g.createLinearGradient(20, -24, -26, 30), [0, 'rgba(5,7,15,0)', .45, 'rgba(5,7,15,.12)', 1, 'rgba(5,7,15,.86)']));
-    [[-22, 14], [-17, 19], [-9, 25], [-26, 7], [-12, 12], [-3, 18], [-19, -2], [4, 27]].forEach(function (p) { g.fillStyle = '#ffe3a8'; g.fillRect(p[0], p[1], 1.3, 1.3); });
-    g.restore();
-    /* тарелка: внутри свет наоборот, поэтому читается как впадина */
-    oval(12, -15, 12, 11.4, ball(8, -10, 12, -15, 14, [0, '#c4cbdb', .55, '#6c7387', 1, '#2b3042']));
-    for (var a = 0; a < 8; a++) line([[12, -15], [12 + Math.cos(a * TAU / 8 + .4) * 11, -15 + Math.sin(a * TAU / 8 + .4) * 10.5]], 'rgba(24,28,44,.55)', .8);
-    arc(12, -15, 11.8, .1, 3.5, '#eef2fc', 1.5);
-    arc(12, -15, 11.8, 3.5, TAU + .1, '#222737', 1.5);
-    arc(12, -15, 5.5, 0, TAU, 'rgba(26,30,46,.7)', 1);
-    glow(12, -15, 5, '170,255,190', .9);
-    oval(12, -15, 1.8, 1.8, '#eafff0');
   },
   /* грузовой корабль-диск, вид сверху: две клешни с прорезью, кабина сбоку, антенна, синяя корма */
   falcon: function () {
@@ -229,7 +199,7 @@ var SHIPS = {
 var NAMES = Object.keys(SHIPS);
 /* габариты рисунков вместе со свечением: левый, верх, правый, низ */
 var BOX = {
-  shuttle: [-75, -40, 59, 30], starship: [-83, -25, 62, 25], deathstar: [-38, -38, 38, 38],
+  shuttle: [-75, -40, 59, 30], starship: [-83, -25, 62, 25], 
   falcon: [-55, -36, 65, 44], sputnik: [-66, -31, 17, 31], roadster: [-49, -28, 54, 22]
 };
 
@@ -268,16 +238,15 @@ function next() {
   if (document.hidden) { timer = setTimeout(next, 4000); return; }
   if (!bag.length) bag = NAMES.slice().sort(function () { return Math.random() - .5; });
   var name = SHIPS[param] ? param : bag.pop();
-  var flip = Math.random() < .5, big = name === 'deathstar';
+  var flip = Math.random() < .5;
   var y0 = H * rnd(.07, .72);
   cur = {
     name: name, sp: sprite(name, size() * rnd(.88, 1.05), dpr), flip: flip, t0: 0, last: null,
-    /* Звезда смерти не летит: медленно проплывает и тает */
-    dur: big ? 26000 : rnd(11000, 17000),
-    x0: big ? W * rnd(.08, .8) : (flip ? W + 80 : -80),
-    x1: 0, y0: y0, y1: y0 + (big ? 12 : rnd(-H * .14, H * .14))
+    dur: rnd(11000, 17000),
+    x0: flip ? W + 80 : -80,
+    x1: 0, y0: y0, y1: y0 + rnd(-H * .14, H * .14)
   };
-  cur.x1 = big ? cur.x0 + (flip ? -50 : 50) : (flip ? -80 : W + 80);
+  cur.x1 = flip ? -80 : W + 80;
   raf = requestAnimationFrame(step);
 }
 function step(ts) {
@@ -285,13 +254,12 @@ function step(ts) {
   var u = (ts - cur.t0) / cur.dur;
   /* стираем только прошлое место корабля, не весь холст */
   if (cur.last) g.clearRect(cur.last[0] - cur.sp.r, cur.last[1] - cur.sp.r, cur.sp.r * 2, cur.sp.r * 2);
-  if (u >= 1) { cur = null; timer = setTimeout(next, rnd(14000, 30000)); return; }
+  if (u >= 1) { cur = null; timer = setTimeout(next, rnd(30000, 60000)); return; }
   var x = cur.x0 + (cur.x1 - cur.x0) * u, y = cur.y0 + (cur.y1 - cur.y0) * u;
   var heading = Math.atan2(cur.y1 - cur.y0, Math.abs(cur.x1 - cur.x0)) * (cur.flip ? -1 : 1), ang = heading;
-  if (cur.name === 'deathstar') ang = 0;
-  else if (cur.name === 'sputnik') ang = heading + u * 1.8 - .9;          // медленно кувыркается
+  if (cur.name === 'sputnik') ang = heading + u * 1.8 - .9;          // медленно кувыркается
   else if (cur.name === 'roadster') ang = heading + Math.sin(u * 7) * .3; // покачивается, но не переворачивается
-  draw(cur.sp, x, y, ang, .58 * Math.min(1, u * 6, (1 - u) * 6), cur.flip && cur.name !== 'deathstar');
+  draw(cur.sp, x, y, ang, .58 * Math.min(1, u * 6, (1 - u) * 6), cur.flip);
   cur.last = [x, y];
   raf = requestAnimationFrame(step);
 }
@@ -300,5 +268,5 @@ var rt = null;
 window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 200); });
 window.Flyby = { names: NAMES, sprite: sprite };  // для страницы проверки рисунков
 resize();
-if (param !== 'all' && !RM) timer = setTimeout(next, param ? 100 : 7000);
+if (param !== 'all' && !RM) timer = setTimeout(next, param ? 100 : 15000);
 })();
