@@ -1099,7 +1099,7 @@ function haunt(i, on) { /* паузы 4-10 с, у каждой коробки с
   function next(ms) {
     b.timer = setTimeout(function () {
       if (peeking()) { next(rnd(600, 2500)); return; } /* занято: чуть позже */
-      peek(i); next(PEEK_MS + rnd(4000, 10000));
+      peek(i); next(PEEK_MS + rnd(8000, 15000));
     }, ms);
   }
   next(rnd(1500, 9000));
