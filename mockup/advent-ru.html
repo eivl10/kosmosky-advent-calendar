@@ -3092,8 +3092,8 @@ window.Station = {
 (function () {
 'use strict';
 
-/* Код ролика YouTube (11 символов из адреса после v=). Пусто: играет встроенная мелодия. Для рамки на Vigbo нужно allow="autoplay" у iframe. */
-var MUSIC_YOUTUBE_ID = 'waa9jgYRH3Y';
+/* Файл фоновой музыки, лежит рядом со страницей. Не загрузился или не заиграл: играет встроенная мелодия. */
+var MUSIC_FILE = 'music.m4a';
 
 var L = window.LANG, TEXT = L.TEXT, GIFTS = L.GIFTS, EGGS = L.EGGS;
 var ASSETS = window.ASSETS || { orn: {}, sky: {} };
@@ -3132,7 +3132,7 @@ function tpl(s, date) { return s.replace('{date}', date); }
 var shownKey = null, cur = null, lastFocus = null, toastT = null, busy = false, flashed = false, tap = { i: -1, n: 0, t: 0 };
 
 /* ---------- звук ---------- */
-var AC = null, master = null, echo = null, sfxBus = null, musicBus = null, noiseBuf = null, musicOn = false, mTimer = null, mNext = 0, mStep = 0, mIdx = 7;
+var AC = null, master = null, echo = null, sfxBus = null, musicBus = null, musicEcho = null,noiseBuf = null, musicOn = false, mTimer = null, mNext = 0, mStep = 0, mIdx = 7;
 function audio() {
   if (AC) return AC;
   var C = window.AudioContext || window.webkitAudioContext;
@@ -3148,6 +3148,7 @@ function audio() {
   echo.connect(lp); lp.connect(fb); fb.connect(echo); lp.connect(wet); wet.connect(master);
   sfxBus = AC.createGain(); sfxBus.gain.value = 1; sfxBus.connect(master);
   musicBus = AC.createGain(); musicBus.gain.value = 0; musicBus.connect(master);
+  musicEcho = AC.createGain(); musicEcho.gain.value = 0; musicEcho.connect(echo);
   var nb = AC.createBuffer(1, Math.floor(AC.sampleRate * .06), AC.sampleRate), data = nb.getChannelData(0);
   for (var i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length);
   noiseBuf = nb;
@@ -3158,7 +3159,7 @@ function pluck(freq, t, vel, dest, send, deep) {
   if (!AC) return;
   var out = AC.createGain();
   out.connect(dest);
-  if (send) { var sg = AC.createGain(); sg.gain.value = send; out.connect(sg); sg.connect(echo); }
+  if (send) { var sg = AC.createGain(); sg.gain.value = send; out.connect(sg); sg.connect(dest === musicBus ? musicEcho : echo); }
   var parts = deep ? [[1, 1, 3.4], [2.0, .22, 1.6]] : [[1, 1, 2.7], [2.01, .3, 1.5], [3.03, .1, .8], [4.2, .035, .4]];
   parts.forEach(function (p) {
     var o = AC.createOscillator(), g = AC.createGain();
@@ -3206,52 +3207,47 @@ function musicTick() {
     mNext += STEP; mStep++;
   }
 }
-/* YouTube встраивается только по http и https; открытая с диска страница играет свою мелодию. */
-var YT_ON = !!MUSIC_YOUTUBE_ID && /^https?:$/.test(location.protocol);
-var yt = null, ytReady = false, ytPlaying = false, ytStarted = false, ytWant = false, ytFailed = false, fallbackT = null;
-var FALLBACK_MS = 4000; /* ролик не заиграл за это время: звучит своя мелодия (YouTube открывается не везде) */
-/* плеер создаётся заранее: на iPhone playVideo должен прозвучать внутри самого касания */
-function ytLoad() {
-  var box = document.createElement('div');
-  box.setAttribute('aria-hidden', 'true');
-  box.style.cssText = 'position:fixed;left:-300px;top:0;width:200px;height:200px;opacity:0;pointer-events:none';
-  var inner = document.createElement('div'); inner.id = 'ytplayer'; box.appendChild(inner); document.body.appendChild(box);
-  window.onYouTubeIframeAPIReady = function () {
-    yt = new window.YT.Player('ytplayer', {
-      width: '200', height: '200', videoId: MUSIC_YOUTUBE_ID,
-      playerVars: { autoplay: 0, controls: 0, loop: 1, playlist: MUSIC_YOUTUBE_ID, playsinline: 1, rel: 0 },
-      events: {
-        onReady: function (e) { ytReady = true; e.target.getIframe().tabIndex = -1; e.target.setVolume(55); if (ytWant) e.target.playVideo(); },
-        onStateChange: function (e) {
-          ytPlaying = e.data === 1;
-          if (ytPlaying) {
-            ytStarted = true; ytFailed = false; clearTimeout(fallbackT);
-            if (ytWant) melody(false); else e.target.pauseVideo(); /* ролик пошёл: своя мелодия замолкает */
-          }
-          if (e.data === 0 && ytWant) { e.target.seekTo(0); e.target.playVideo(); } /* по кругу */
-        },
-        onError: function () { ytFailed = true; ytPlaying = false; clearTimeout(fallbackT); if (musicOn) melody(true); }
-      }
-    });
-  };
-  var sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(sc);
+/* музыка из файла */
+var au = null, auPlaying = false, auFailed = false, fallbackT = null;
+var FALLBACK_MS = 4000; /* файл не заиграл за это время: пока он грузится, звучит своя мелодия */
+/* создаётся по первому жесту и до него ничего не качает; play() зовётся внутри самого жеста: этого требует iPhone */
+function player() {
+  if (au) return au;
+  au = new Audio();
+  au.preload = 'none';
+  au.loop = true;
+  au.volume = .4; /* ноты предметов должны быть слышны поверх; iPhone громкость из кода не меняет */
+  au.addEventListener('playing', function () {
+    if (!musicOn || document.hidden) { au.pause(); return; }
+    auPlaying = true; stopWait(); melody(false); /* файл пошёл: своя мелодия замолкает */
+  });
+  au.addEventListener('pause', function () { auPlaying = false; });
+  au.addEventListener('error', fileFailed);
+  au.src = MUSIC_FILE;
+  return au;
 }
-function ytToggle(on) {
-  ytWant = on;
-  if (!ytReady) return; /* плеер ещё грузится: onReady посмотрит на ytWant */
-  if (on) yt.playVideo(); else yt.pauseVideo();
+function stopWait() { clearTimeout(fallbackT); fallbackT = null; }
+function fileFailed() {
+  auFailed = true; auPlaying = false; stopWait();
+  if (musicOn && !document.hidden) melody(true);
+}
+function fileStart() {
+  if (auFailed) { melody(true); return; }
+  var a = player();
+  if (!auPlaying && !fallbackT) fallbackT = setTimeout(function () { fallbackT = null; if (musicOn && !auPlaying) melody(true); }, FALLBACK_MS);
+  var p = a.play();
+  if (p) p.catch(function (e) {
+    if (e.name === 'NotAllowedError') stopWait(); /* жест не засчитан: попробуем со следующим */
+    else if (e.name !== 'AbortError') fileFailed(); /* AbortError: паузу нажали раньше, чем файл заиграл */
+  });
 }
 function setMusic(on) {
   musicOn = on;
   $('music').setAttribute('aria-pressed', on ? 'true' : 'false');
   $('musicTxt').textContent = on ? TEXT.musicOn : TEXT.musicOff;
-  if (!YT_ON) { melody(on); return; }
-  clearTimeout(fallbackT);
-  ytToggle(on);
-  if (!on) { melody(false); return; }
+  if (!on) { stopWait(); if (au) au.pause(); auPlaying = false; melody(false); return; }
   if (audio() && AC.state !== 'running') AC.resume(); /* звук отпирается внутри жеста, мелодия может понадобиться позже */
-  if (ytFailed) melody(true);
-  else if (!ytPlaying) fallbackT = setTimeout(function () { if (musicOn && !ytPlaying) melody(true); }, FALLBACK_MS);
+  fileStart();
 }
 /* своя мелодия соль минор */
 function melody(on) {
@@ -3260,19 +3256,24 @@ function melody(on) {
   var now = AC.currentTime;
   if (on) {
     if (AC.state !== 'running') AC.resume();
-    musicBus.gain.cancelScheduledValues(now);
-    musicBus.gain.setTargetAtTime(1, now, .4);
+    musicFade(1, now, .4);
     mNext = now + .15; mStep = 0;
     mTimer = setInterval(musicTick, 300); musicTick();
   } else {
-    musicBus.gain.cancelScheduledValues(now);
-    musicBus.gain.setTargetAtTime(0, now, .35);
+    musicFade(0, now, .35);
     clearInterval(mTimer); mTimer = null;
   }
 }
+/* эхо мелодии глушится вместе с ней: уже расставленные ноты не тянутся поверх файла */
+function musicFade(to, now, tau) {
+  [musicBus, musicEcho].forEach(function (g) {
+    g.gain.cancelScheduledValues(now);
+    g.gain.setTargetAtTime(to, now, tau);
+  });
+}
 /* музыка начинается с первого касания, клика или Enter по странице: без жеста браузер звук не даёт */
 var GESTURES = ['click', 'touchend', 'keydown'];
-function musicLive() { return YT_ON ? ytStarted : !!AC && AC.state === 'running'; }
+function musicLive() { return auFailed ? !!AC && AC.state === 'running' : auPlaying; }
 function dropGesture() { GESTURES.forEach(function (n) { document.removeEventListener(n, firstGesture, true); }); }
 function firstGesture(e) {
   if (e.target && e.target.closest && e.target.closest('#music')) return; /* кнопка решает сама */
@@ -3280,11 +3281,11 @@ function firstGesture(e) {
   if (musicLive()) { dropGesture(); return; }
   if (!musicOn) setMusic(true);
   else {
-    if (YT_ON) ytToggle(true); /* не заиграло с первого раза: пробуем внутри следующего касания */
     if (AC && AC.state !== 'running') AC.resume();
+    fileStart(); /* не заиграло с первого раза: пробуем внутри следующего касания */
   }
 }
-function musicButton() { /* выключает и ролик, и свою мелодию */
+function musicButton() { /* выключает и файл, и свою мелодию */
   dropGesture();
   setMusic(!musicOn);
   store('kosmo-advent-music', musicOn ? '1' : '0');
@@ -3529,6 +3530,9 @@ function run(on) {
 }
 document.addEventListener('visibilitychange', function () {
   run(!document.hidden);
+  /* свёрнутая вкладка молчит: и файл, и своя мелодия */
+  if (document.hidden) { stopWait(); if (au) au.pause(); }
+  else if (musicOn) fileStart();
   if (!AC) return;
   if (document.hidden) AC.suspend();
   else AC.resume().then(function () { if (musicOn) mNext = AC.currentTime + .1; });
@@ -3560,12 +3564,11 @@ Station.rig().addEventListener('click', function (e) {
   if (o) onOrn(+o.getAttribute('data-orn'));
 });
 $('music').addEventListener('click', musicButton);
-if (YT_ON) ytLoad();
 if (store('kosmo-advent-music') !== '0') GESTURES.forEach(function (n) { document.addEventListener(n, firstGesture, true); });
 /* для проверок: звукоряд и состояние музыки, только чтение */
 window.Advent = {
   scale: SCALE.slice(),
-  music: function () { return { on: musicOn, youtube: YT_ON, ready: ytReady, playing: ytPlaying, melody: !!mTimer, id: MUSIC_YOUTUBE_ID }; }
+  music: function () { return { on: musicOn, file: MUSIC_FILE, playing: auPlaying, time: au ? au.currentTime : 0, loop: !!au && au.loop, failed: auFailed, loaded: !!au, melody: !!mTimer }; }
 };
 $('dCopy').addEventListener('click', copyCode);
 $('dClose').addEventListener('click', closeDialog);

@@ -267,96 +267,103 @@ async function rules() {
   ok('правила без ошибок в консоли', errors.length === 0, errors.join(' | '));
 }
 
-// 6. фоновая музыка: по http, потому что с file:// YouTube не встраивается
+// 6. фоновая музыка из файла mockup/music.m4a: с диска и по http
 async function music() {
+  // свой сервер: delay задерживает файл музыки, gone отдаёт на него 404
+  const net = { delay: 0, gone: false };
   const srv = http.createServer((q, res) => {
-    fs.readFile(path.join(ROOT, 'mockup', path.basename(new URL(q.url, 'http://x').pathname)), (e, d) => {
-      res.writeHead(e ? 404 : 200, { 'content-type': 'text/html; charset=utf-8' });
-      res.end(e ? '' : d);
-    });
+    const name = path.basename(new URL(q.url, 'http://x').pathname);
+    const isMusic = name === 'music.m4a';
+    setTimeout(() => fs.readFile(path.join(ROOT, 'mockup', name), (e, d) => {
+      if (e || (isMusic && net.gone)) { res.writeHead(404); res.end(); return; }
+      res.writeHead(200, { 'content-type': isMusic ? 'audio/mp4' : 'text/html; charset=utf-8', 'content-length': d.length, 'cache-control': 'no-store' });
+      res.end(d);
+    }), isMusic ? net.delay : 0);
   });
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
   const page = `http://localhost:${srv.address().port}/advent-ru.html?day=2026-12-20`;
   const state = () => ev('Advent.music()');
-  const until = async (key, ms = 20000) => { for (let t = 0; t < ms; t += 250) { if ((await state())[key]) return true; await sleep(250); } return false; };
+  const until = async (test, ms = 15000) => { for (let t = 0; t < ms; t += 250) { if (test(await state())) return true; await sleep(250); } return false; };
+  const fileOnly = (s) => s.playing && !s.melody && s.time > 0;
   const stored = () => ev("localStorage.getItem('kosmo-advent-music')");
+  const hide = (h) => ev(`Object.defineProperty(document,'hidden',{configurable:true,get:()=>${h}});document.dispatchEvent(new Event('visibilitychange'))`);
   try {
-    await open(page);
-    const m0 = await state();
-    ok('музыка: ролик Космоскай, до касания тишина', m0.youtube && m0.id === 'waa9jgYRH3Y' && !m0.on && !m0.playing, JSON.stringify(m0));
-    const ready = await until('ready');
-    if (!ready) console.log('пропущено: плеер YouTube не загрузился, воспроизведение не проверено');
-    await realClick([20, 600]);
-    ok('музыка: первое нажатие по странице включает', (await state()).on);
-    if (ready) ok('музыка: ролик заиграл, своя мелодия молчит', await until('playing') && !(await state()).melody, JSON.stringify(await state()));
-    await ev(SPY);
-    ok('ноты предметов звучат и при музыке с YouTube', (await heard("document.querySelector('.orn').click()")).length === 1);
-    await realClick('#music');
-    await sleep(800);
-    const off = await state();
-    ok('музыка: кнопка выключает, выбор записан', !off.on && !off.playing && (await stored()) === '0', JSON.stringify(off));
-    await open(page, 1440, 900, { clear: false });
-    await until('ready');
-    await realClick([20, 600]);
-    await sleep(800);
-    ok('музыка: выключенная сама не включается после перезагрузки', !(await state()).on && !(await state()).playing);
-    await realClick('#music');
-    ok('музыка: кнопка включает обратно', (await state()).on && (await stored()) === '1');
-    if (ready) ok('музыка: после кнопки ролик играет', await until('playing'));
-    await open(page);
-    await until('ready');
-    await realClick('#music');
-    ok('музыка: первое нажатие сразу по кнопке включает, а не выключает', (await state()).on);
-    await noYoutube(page, state);
+    for (const [where, address] of [['file://', url('advent-ru.html', '?day=2026-12-20')], ['http', page]]) {
+      await open(address);
+      const m0 = await state();
+      ok(`${where}: music.m4a, до касания тишина и файл не грузится`, m0.file === 'music.m4a' && !m0.on && !m0.playing && !m0.loaded && !m0.melody, JSON.stringify(m0));
+      await realClick([20, 600]);
+      ok(`${where}: первое нажатие по странице включает`, (await state()).on);
+      ok(`${where}: файл заиграл по кругу, своя мелодия молчит`, await until(fileOnly) && (await state()).loop, JSON.stringify(await state()));
+      const t1 = (await state()).time;
+      await sleep(1500);
+      const t2 = (await state()).time;
+      ok(`${where}: звук идёт (currentTime растёт)`, t2 > t1 + .5, `${t1.toFixed(2)} -> ${t2.toFixed(2)}`);
+      await ev(SPY);
+      ok(`${where}: ноты предметов звучат и при музыке из файла`, (await heard("document.querySelector('.orn').click()")).length === 1);
+      await hide(true);
+      await sleep(800);
+      const h = await state();
+      ok(`${where}: свёрнутая вкладка молчит`, h.on && !h.playing && !h.melody, JSON.stringify(h));
+      await hide(false);
+      ok(`${where}: вкладка вернулась: файл играет дальше`, await until(fileOnly));
+      await realClick('#music');
+      await sleep(500);
+      const off = await state();
+      await sleep(700);
+      ok(`${where}: кнопка выключает, выбор записан`, !off.on && !off.playing && !off.melody && (await state()).time === off.time && (await stored()) === '0', JSON.stringify(off));
+      await open(address, 1440, 900, { clear: false });
+      await realClick([20, 600]);
+      await sleep(800);
+      ok(`${where}: выключенная сама не включается после перезагрузки`, !(await state()).on && !(await state()).playing);
+      await realClick('#music');
+      ok(`${where}: кнопка включает обратно`, (await state()).on && (await stored()) === '1' && await until(fileOnly));
+      await open(address);
+      await realClick('#music');
+      ok(`${where}: первое нажатие сразу по кнопке включает, а не выключает`, (await state()).on && await until(fileOnly));
+    }
+    await noFile(page, net, state, until, fileOnly);
   } finally {
     srv.closeAllConnections();
     srv.close();
   }
 }
 
-// YouTube не открывается или не запускает ролик: играет своя мелодия
-async function noYoutube(page, state) {
-  // подставной плеер: готов, но сам не играет; события вызывает проверка
-  const FAKE = `window.YT={Player:function(id,o){window.__yt={o,calls:[]};const p=__yt.p={playVideo(){__yt.calls.push('play')},pauseVideo(){__yt.calls.push('pause')},setVolume(){},seekTo(){},getIframe(){return {}}};setTimeout(()=>o.events.onReady({target:p}),0);return p}};onYouTubeIframeAPIReady()`;
-  const click = async () => { await open(page); await ev(SPY); };
-  await send('Network.enable');
-  await send('Network.setBlockedURLs', { urls: ['*youtube.com*', '*youtube-nocookie.com*', '*googlevideo.com*'] });
-  try {
-    await click();
-    await realClick([20, 600]);
-    await sleep(2500);
-    ok('YouTube закрыт: первые секунды ждём ролик', (await state()).on && !(await state()).melody);
-    await sleep(2500);
-    const f = await state();
-    ok('YouTube закрыт: через 4 с играет своя мелодия', f.melody && !f.playing && (await ev('__f.length')) > 0, JSON.stringify(f));
-    await realClick('#music');
-    await sleep(500);
-    const n = await ev('__f.length');
-    await sleep(1500);
-    ok('кнопка выключает свою мелодию', !(await state()).on && !(await state()).melody && (await ev('__f.length')) === n);
-    await realClick('#music');
-    await sleep(4500);
-    ok('кнопка снова включает: мелодия вернулась', (await state()).on && (await state()).melody);
+// файл не загрузился или грузится долго: играет своя мелодия, но не вместе с файлом
+async function noFile(page, net, state, until, fileOnly) {
+  const click = async () => { await open(page); await ev(SPY); await realClick([20, 600]); };
 
-    await click();
-    await ev(FAKE);
-    await realClick([20, 600]);
-    await sleep(4600);
-    ok('ролик не начался за 4 с: играет мелодия', (await state()).melody && (await ev("__yt.calls.includes('play')")));
-    await ev('__yt.o.events.onStateChange({data:1,target:__yt.p})');
-    const late = await state();
-    ok('ролик всё же заиграл: мелодия замолкает', late.on && late.playing && !late.melody, JSON.stringify(late));
-    await realClick('#music');
-    ok('кнопка выключает и ролик', !(await state()).on && !(await state()).melody && (await ev("__yt.calls.includes('pause')")));
+  net.gone = true;
+  await click();
+  ok('файла нет: своя мелодия сразу', await until((s) => s.failed && s.melody && !s.playing, 2000) && (await ev('__f.length')) > 0, JSON.stringify(await state()));
+  await realClick('#music');
+  await sleep(500);
+  const n = await ev('__f.length');
+  await sleep(1500);
+  ok('кнопка выключает свою мелодию', !(await state()).on && !(await state()).melody && (await ev('__f.length')) === n);
+  await realClick('#music');
+  await sleep(500);
+  ok('кнопка снова включает: мелодия вернулась', (await state()).on && (await state()).melody);
+  net.gone = false;
 
-    await click();
-    await ev(FAKE);
-    await realClick([20, 600]);
-    await ev('__yt.o.events.onError({data:150})');
-    ok('ошибка ролика: мелодия сразу', (await state()).melody);
-  } finally {
-    await send('Network.setBlockedURLs', { urls: [] });
-  }
+  net.delay = 7000;
+  await click();
+  await ev('window.__both=0;setInterval(()=>{const m=Advent.music();if(m.playing&&m.melody)__both++},20)');
+  await sleep(2500);
+  ok('файл грузится: первые секунды ждём его', (await state()).on && !(await state()).melody && !(await state()).playing);
+  await sleep(2500);
+  const slow = await state();
+  ok('файл грузится дольше 4 с: пока играет своя мелодия', slow.melody && !slow.playing && !slow.failed && (await ev('__f.length')) > 0, JSON.stringify(slow));
+  ok('файл догрузился: мелодия замолкает, вместе не звучали', await until(fileOnly) && (await ev('__both')) === 0, JSON.stringify(await state()));
+
+  net.delay = 3000;
+  await click();
+  await sleep(500);
+  await realClick('#music');
+  await sleep(5000);
+  const quit = await state();
+  ok('выключили, пока файл грузился: тишина и после загрузки', !quit.on && !quit.playing && !quit.melody && !quit.failed, JSON.stringify(quit));
+  net.delay = 0;
 }
 
 async function shots() {
