@@ -73,7 +73,7 @@ async function accept() {
     ok(`${w}x${h}: нет горизонтальной прокрутки`, m.hs <= w, `scrollWidth ${m.hs}`);
   }
   await send('Emulation.setEmulatedMedia', { features: [] });
-  const sizes = await ev(`(()=>{const o=[...document.querySelectorAll('.orn')];const w=o.map(e=>parseFloat(e.style.height));return {n:o.length,models:[...new Set(o.map(e=>e.dataset.model))],min:Math.min(...w),max:Math.max(...w)}})()`);
+  const sizes = await ev(`(()=>{const o=[...document.querySelectorAll('.orn,.box[data-model]')];const w=o.map(e=>parseFloat(e.closest('.slot')?e.closest('.slot').style.height:e.style.height));return {n:o.length,models:[...new Set(o.map(e=>e.dataset.model))],min:Math.min(...w),max:Math.max(...w)}})()`);
   ok('игрушки разных моделей и размеров', sizes.models.length >= 7, `${sizes.n} шт, моделей ${sizes.models.join(',')}`);
 
   // до и после календаря

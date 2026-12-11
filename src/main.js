@@ -339,11 +339,11 @@ function onOrn(i) {
 var spaceOn = false, SW = 0, SH = 0, raf = 0, last = 0, lastSpace = 0, tx = 0, ty = 0, sx = 0, sy = 0;
 function layout() {
   var vw = document.documentElement.clientWidth, vh = window.innerHeight, k;
-  if (vw >= 900) k = Math.min((vh - 26) / 1230, $('scene').clientWidth / 1010);
-  else { // чаша до сопла это 1146 единиц, факел не меньше 62 px (с ростом 92·k): всё и подпись должны войти в окно
+  if (vw >= 900) k = Math.min((vh - 26) / 1070, $('scene').clientWidth / 790);
+  else { // сцена это 1056 единиц: ель, игрушки под ней и подпись должны войти в окно
     var top = $('scene').getBoundingClientRect().top + window.pageYOffset;
     var avail = vh - top - document.querySelector('.foot').offsetHeight - 30; // отступы подписи и запас на крен
-    k = Math.min(vw / 760, Math.max(.47, Math.min((avail - 62) / 1146, avail / 1238)));
+    k = Math.min(vw / 760, Math.max(.47, avail / 1070));
   }
   k = Math.max(.4, Math.min(1.15, k));
   Station.layout(k, window.devicePixelRatio || 1, vw < 900);
