@@ -91,11 +91,28 @@ h1{margin:0 0 12px;font-size:clamp(27px,3.4vw,44px);line-height:1.08;font-weight
 .spark{position:absolute;width:11px;height:11px;margin:-5px 0 0 -5px;display:none;pointer-events:none;
   background:#FFE9A6;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:twinkle 2.6s ease-in-out infinite}
 .box.today:not(.open) .spark{display:block}
+/* щель под крышкой с глазами чудика */
+.peek{position:absolute;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#04030b;opacity:0;pointer-events:none}
+.eyes{display:flex;gap:.34em}
+.eyes b{display:block;width:.74em;height:.74em;border-radius:50%;background:radial-gradient(circle,#06140d 0 26%,#d6ffb0 36%,#74e8a0 100%)}
+/* наведение курсора подсвечивает, но ничего не двигает */
 @media (hover:hover){
-  .box .hop{transition:transform .18s ease-out}
-  .box:not(.open):hover .hop{transform:translateY(-4px)}
-  .orn:hover canvas{filter:brightness(1.18)}
+  .box:hover .hop canvas,.orn:hover canvas{filter:brightness(1.18)}
+  .star:hover .star-body{filter:brightness(1.15)}
 }
+
+/* главная звезда */
+.star{position:absolute;display:block;padding:0;margin:0;border:0;background:none;border-radius:50%;cursor:pointer;z-index:2;outline:none;touch-action:manipulation}
+.star:focus-visible{outline:2px dashed var(--acc2);outline-offset:3px}
+.star>*{position:absolute;pointer-events:none}
+.star-glow{border-radius:50%;background:radial-gradient(circle,rgba(255,240,190,.85) 0,rgba(255,208,108,.34) 34%,rgba(255,200,90,0) 70%);animation:breathe 4.6s ease-in-out infinite alternate}
+@keyframes breathe{from{opacity:.45;transform:scale(.84)}to{opacity:1;transform:scale(1.1)}}
+.star-spark{left:0;top:0;border-radius:50%;background:#fff;box-shadow:0 0 6px 2px rgba(255,226,150,.8)}
+.star-flash{opacity:0;animation:glint 6.5s ease-in-out infinite}
+.star-flash::before,.star-flash::after{content:"";position:absolute;left:0;top:calc(50% - 1px);width:100%;height:2px;
+  background:linear-gradient(90deg,rgba(255,255,255,0),#fff 50%,rgba(255,255,255,0))}
+.star-flash::after{transform:rotate(90deg)}
+@keyframes glint{0%,86%,100%{opacity:0;transform:scale(.2) rotate(0deg)}92%{opacity:1;transform:scale(1) rotate(34deg)}}
 @keyframes wobble{
   0%,84%,100%{transform:rotate(0)}
   87%{transform:rotate(-4deg)}
@@ -165,7 +182,8 @@ h1{margin:0 0 12px;font-size:clamp(27px,3.4vw,44px);line-height:1.08;font-weight
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 @media (prefers-reduced-motion:reduce){
-  .lights,.lamp,.spark,.twk,.flame.main,.box .bx,.d-emblem,.m-eq i,.dialog{animation:none!important}
+  .lights,.lamp,.spark,.twk,.flame.main,.box .bx,.d-emblem,.m-eq i,.dialog,.star-glow,.star-flash{animation:none!important}
+  .star-glow{opacity:.8}
   .box .lid,.box .hop,.toast{transition:none!important}
   .lights{opacity:.85}
   .lamp{opacity:.85}

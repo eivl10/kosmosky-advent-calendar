@@ -66,6 +66,7 @@ TEXT: {
   musicOn:     'Музыка вкл',
   musicOff:    'Музыка выкл',
   musicAria:   'Музыка',
+  starLabel:   'Звезда на ели',
   dateFmt:     '{d} {m}',
   alienAgain:  'Тут кто-то сидел! Нажми ещё раз',
   alienFlash:  'Вы ничего не видели',

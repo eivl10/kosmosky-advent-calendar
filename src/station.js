@@ -240,22 +240,89 @@ function garland(g) {
     bulbs = bulbs.concat(sp.dots);
   });
 }
+/* ---------- главная звезда: гранёные лучи в три слоя, в сердцевине чаша глюкофона, вокруг наклонное кольцо ---------- */
+var STAR_Y = 62, RING = { rx: 86, ry: 23, rot: -.28, ms: 5400 };
+var star = null, starGlow = null, starC = null, starFlash = null, starSparks = [], starRuns = [], KS = 1;
+/* луч из двух граней: светлее та, что повёрнута к свету справа сверху */
+function starRay(g, a, r, rb, half, lit, dark) {
+  var tip = [Math.cos(a) * r, Math.sin(a) * r];
+  [-1, 1].forEach(function (k) {
+    var side = a + k * Math.PI / 2, c = Math.cos(side) * .6 - Math.sin(side) * .8 > 0 ? lit : dark;
+    poly(g, [[0, 0], [Math.cos(a + k * half) * rb, Math.sin(a + k * half) * rb], tip]);
+    g.fillStyle = lin(g, 0, 0, tip[0], tip[1], [[0, c[0]], [1, c[1]]]); g.fill();
+  });
+  line(g, 0, 0, tip[0], tip[1], 'rgba(255,255,244,.6)', .8);
+}
+function starRing(g, from, to, al) {
+  g.beginPath(); g.ellipse(0, 0, RING.rx, RING.ry, RING.rot, from, to);
+  g.strokeStyle = 'rgba(150,220,255,' + (.55 * al).toFixed(2) + ')'; g.lineWidth = 2.6; g.stroke();
+  g.beginPath(); g.ellipse(0, 0, RING.rx - 3, RING.ry - 2, RING.rot, from, to);
+  g.strokeStyle = 'rgba(255,226,150,' + (.9 * al).toFixed(2) + ')'; g.lineWidth = .9; g.stroke();
+}
 function drawTopper(g) {
-  var x = CX, y = 62, i;
-  ellipse(g, x, y, 70, 70, rad(g, x, y, 8, 70, [[0, 'rgba(255,226,140,.75)'], [.45, 'rgba(255,200,90,.22)'], [1, 'rgba(255,200,90,0)']]));
-  for (i = 0; i < 16; i++) { /* длинные и короткие лучи */
-    var a = i * Math.PI / 8 - Math.PI / 2, r = i === 0 ? 60 : (i % 4 === 0 ? 76 : (i % 2 ? 36 : 58));
-    poly(g, [[x + Math.cos(a - .17) * 19, y + Math.sin(a - .17) * 19], [x + Math.cos(a) * r, y + Math.sin(a) * r], [x + Math.cos(a + .17) * 19, y + Math.sin(a + .17) * 19]]);
-    g.fillStyle = i % 2 ? '#e8b64c' : '#fff0b8'; g.fill();
+  var i, TOP = [62, 47, 76, 47, 64, 47, 76, 47];
+  starRing(g, Math.PI, Math.PI * 2, .6); /* дальняя половина кольца уходит за звезду */
+  for (i = 0; i < 8; i++) starRay(g, i * Math.PI / 4 + Math.PI / 8, 57, 22, .42, ['#f4fbff', '#8fd0f0'], ['#6274bc', '#2c3c78']);
+  for (i = 0; i < 8; i++) starRay(g, i * Math.PI / 4 - Math.PI / 2, TOP[i], 25, i % 2 ? .3 : .36, ['#fff8da', '#ffd466'], ['#c8901f', '#80580f']);
+  for (i = 0; i < 16; i++) starRay(g, i * Math.PI / 8 + Math.PI / 16, 36, 23, .17, ['#ffffff', '#ffe9a6'], ['#e0b044', '#a87a1f']);
+  for (i = 0; i < 8; i++) { /* лепестки-язычки по кругу */
+    g.save(); g.rotate(i * Math.PI / 4 + Math.PI / 8);
+    g.beginPath(); g.moveTo(-5.5, -20); g.lineTo(-5.5, -27); g.arc(0, -27, 5.5, Math.PI, 0); g.lineTo(5.5, -20); g.closePath();
+    g.fillStyle = lin(g, -5.5, -32, 5.5, -22, [[0, '#a87a1f'], [.7, '#ffe089'], [1, '#fff8da']]); g.fill();
+    g.strokeStyle = 'rgba(70,44,6,.8)'; g.lineWidth = 1; g.stroke();
+    g.restore();
   }
-  ellipse(g, x - 1, y + 2, 26, 26, '#7a5516');
-  ellipse(g, x, y, 25, 25, rad(g, x + 8, y - 9, 1, 36, [[0, '#ffffff'], [.35, '#ffdb78'], [.75, '#c8901f'], [1, '#7a5512']]));
-  for (var k = 0; k < 8; k++) {
-    g.save(); g.translate(x, y); g.rotate(k * Math.PI / 4);
-    g.beginPath(); g.moveTo(-3.6, -10); g.lineTo(-3.6, -18); g.quadraticCurveTo(0, -23, 3.6, -18); g.lineTo(3.6, -10);
-    g.strokeStyle = 'rgba(70,44,6,.85)'; g.lineWidth = 1.3; g.stroke(); g.restore();
-  }
-  ellipse(g, x, y, 5.5, 5.5, '#8a5f17'); ellipse(g, x + 1.6, y - 1.6, 2.4, 2.4, '#fffbe6');
+  /* чаша: обод, купол из фиолетовой стали с прорезями, выпуклая середина */
+  ellipse(g, -.8, 1.6, 25.5, 25.5, '#5c3f10');
+  ellipse(g, 0, 0, 25, 25, rad(g, 9, -10, 1, 38, [[0, '#fff8da'], [.45, '#f2c45a'], [1, '#7a5512']]));
+  ellipse(g, 0, 0, 21, 21, rad(g, 7, -9, 1, 31, [[0, '#c9a6f4'], [.3, '#7a45c4'], [.7, '#3b1368'], [1, '#14052a']]));
+  tongues(g, 20, 'shmini', '#ffe9a6', 1.4);
+  ellipse(g, 0, 0, 7.5, 7.5, rad(g, 2.4, -2.6, .5, 10, [[0, '#ffffff'], [.4, '#ffdb78'], [1, '#8a5f17']]));
+  ellipse(g, 8, -11, 5, 2.2, 'rgba(255,255,255,.75)');
+  starRing(g, 0, Math.PI, 1);
+}
+function ringAt(t) {
+  var x = RING.rx * Math.cos(t), y = RING.ry * Math.sin(t), c = Math.cos(RING.rot), n = Math.sin(RING.rot);
+  return 'translate(' + ((x * c - y * n) * KS).toFixed(1) + 'px,' + ((x * n + y * c) * KS).toFixed(1) + 'px)';
+}
+function layoutStar() {
+  KS = Math.max(K, .56); /* на телефоне звезда не мельче */
+  var side = Math.max(41, 104 * KS), mid = side / 2, res = Math.min(2, KS * RES * 1.0 + .4);
+  var st = star.style;
+  st.left = (CX * K - mid) + 'px'; st.top = (STAR_Y * K - mid) + 'px'; st.width = st.height = side + 'px';
+  function place(node, dx, dy, w, h) { var q = node.style; q.left = (mid + dx * KS - w / 2) + 'px'; q.top = (mid + dy * KS - h / 2) + 'px'; q.width = w + 'px'; q.height = h + 'px'; }
+  var w = 200, h = 150;
+  starC.width = Math.max(1, Math.round(w * KS * res)); starC.height = Math.max(1, Math.round(h * KS * res));
+  place(starC, 0, 0, w * KS, h * KS);
+  var g = starC.getContext('2d');
+  g.setTransform(KS * res, 0, 0, KS * res, w / 2 * KS * res, h / 2 * KS * res);
+  drawTopper(g);
+  place(starGlow, 0, 0, 200 * KS, 200 * KS);
+  place(starFlash, 13, -15, 80 * KS, 80 * KS);
+  starRuns.forEach(function (r) { r.cancel(); });
+  starRuns = [];
+  starSparks.forEach(function (sp, i) {
+    var size = Math.max(4, 7 * KS) * (i ? .75 : 1);
+    place(sp, 0, 0, size, size);
+    var frames = [];
+    for (var n = 0; n <= 32; n++) {
+      var t = n / 32 * Math.PI * 2;
+      frames.push({ transform: ringAt(t), opacity: Math.sin(t) >= -.05 ? 1 : .28 });
+    }
+    sp.style.transform = ringAt(.5 + i * 1.1);
+    if (!RM && sp.animate) starRuns.push(sp.animate(frames, { duration: RING.ms, iterations: Infinity, delay: -i * RING.ms / 3 }));
+  });
+}
+/* волна от звезды по нажатию */
+function starWave() {
+  if (RM) return;
+  var size = 460 * K;
+  [['#FFE9A6', 0], ['#2FD0C0', 190], ['#FFFFFF', 380]].forEach(function (w) {
+    setTimeout(function () {
+      dot(CX, STAR_Y, size, 'border:2px solid ' + w[0], [{ transform: 'scale(.12)', opacity: 1 }, { transform: 'scale(1)', opacity: 0 }], 1400);
+    }, w[1]);
+  });
+  if (starC.animate) starC.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18) rotate(8deg)', offset: .3 }, { transform: 'scale(1)' }], { duration: 700, easing: 'ease-out' });
 }
 function drawTree() {
   seed = 4242;
@@ -301,7 +368,6 @@ function drawTree() {
   garland(g);
   bulbs.forEach(function (p, i) { ellipse(g, p[0], p[1], 5, 6.5, 'rgba(' + LAMP_RGB[(i * 3 + (i >> 2)) % 5][0] + ',.75)'); });
   boxes.forEach(function (b) { if (!b.toy) drawPad(g, b); });
-  drawTopper(g);
 }
 function drawLights() {
   [lightA, lightB, lightC].forEach(function (c, n) {
@@ -311,10 +377,6 @@ function drawLights() {
       if (i % 3 !== n) return;
       drawBulb(g, p[0], p[1], (i * 3 + (i >> 2)) % 5, 6, 23);
     });
-    if (n === 0) { /* сияние звезды: мигает вместе с первой группой */
-      ellipse(g, CX, 62, 60, 60, rad(g, CX, 62, 0, 60, [[0, 'rgba(255,250,225,.95)'], [.3, 'rgba(255,220,130,.4)'], [1, 'rgba(255,210,110,0)']]));
-      [[0, 1], [1, 0]].forEach(function (d) { line(g, CX - d[0] * 90, 62 - d[1] * 62, CX + d[0] * 90, 62 + d[1] * 90, 'rgba(255,244,205,.6)', 2); });
-    }
   });
 }
 /* ---------- украшения на ёлке: x, y (центр), диаметр, модель, пасхалка (-1 нет), вид, цвет ---------- */
@@ -745,7 +807,7 @@ function drawToyLid(g, b) {
   }
   c = skin(b);
   var peak = eq - d * .44;
-  function dome() { g.beginPath(); g.moveTo(-rx, eq); g.bezierCurveTo(-rx * .8, peak, rx * .8, peak, rx, eq); g.ellipse(0, eq, rx, ry * .4, 0, 0, Math.PI, false); g.closePath(); }
+  function dome() { g.beginPath(); g.moveTo(-rx, eq); g.bezierCurveTo(-rx * .8, peak, rx * .8, peak, rx, eq); g.ellipse(0, eq, rx, ry + 1, 0, 0, Math.PI, false); g.closePath(); }
   dome();
   g.fillStyle = lin(g, -rx * .5, eq + d * .06, rx * .35, peak, [[0, c[0]], [.45, c[1]], [.85, c[2]], [1, c[1]]]); g.fill();
   g.save(); dome(); g.clip();
@@ -753,8 +815,8 @@ function drawToyLid(g, b) {
   if (im) { g.translate(0, eq - d * .17); g.scale(1, .42); g.globalAlpha = .95; g.beginPath(); g.arc(0, 0, rx * .8, 0, 7); g.clip(); g.drawImage(im, -rx * .8, -rx * .8, rx * 1.6, rx * 1.6); }
   else { g.translate(0, eq - d * .2); g.scale(1, .34); tongues(g, rx * .74, b.model, c[3], Math.max(2.4, d * .05)); }
   g.restore();
-  line(g, -rx * .98, eq + 1, rx * .98, eq + 1, '#050814', Math.max(1.6, d * .03));
   dome(); g.strokeStyle = 'rgba(255,240,215,.75)'; g.lineWidth = 1.2; g.stroke();
+  g.beginPath(); g.ellipse(0, eq, rx * .99, ry, 0, 0, Math.PI); g.strokeStyle = '#050814'; g.lineWidth = Math.max(1.6, d * .03); g.stroke(); /* шов двух чаш */
   g.save(); g.translate(rx * .42, eq - d * .2); g.rotate(.4); ellipse(g, 0, 0, d * .13, d * .032, 'rgba(255,255,255,.8)'); g.restore();
   loop3(g, eq - d * .35);
 }
@@ -776,6 +838,11 @@ function drawBox(b) {
     pair[1](g, b);
   });
   b.lid.style.transformOrigin = ((cw / 2) * K) + 'px ' + ((ch - MB - b.h) * K) + 'px';
+  /* щель под крышкой, где мелькают глаза чудика */
+  var gap = Math.max(7, 12 * K), pw = Math.max(21, Math.min(46, b.w * .56) * K), q = b.peek.style;
+  b.gap = gap;
+  q.left = (bw / 2 * K - pw / 2) + 'px'; q.top = ((bhh - 4 + lidBottom(b)) * K - gap) + 'px';
+  q.width = pw + 'px'; q.height = gap + 'px'; q.fontSize = gap + 'px';
   var tx = (bw / 2) * K, ty = (bhh - 4 - b.h - b.d) * K;
   b.sparks.forEach(function (sp, i) {
     var p = [[-.46, -5], [.34, -13], [.56, 4]][i];
@@ -783,9 +850,15 @@ function drawBox(b) {
   });
   if (b.open) b.lid.style.transform = openPose(b);
 }
-function openPose(b) {
-  var side = b.x < CX ? -1 : 1;
-  return 'translate(' + (side * b.w * .22 * K).toFixed(1) + 'px,' + (-(b.d - 5) * K).toFixed(1) + 'px) rotate(' + (side * 13) + 'deg)';
+function openPose(b) { /* забранный подарок: крышка откинута явно; у краёв кадра в сторону середины */
+  var side = b.x < 130 ? 1 : (b.x > 630 ? -1 : (b.x < CX ? -1 : 1));
+  return 'translate(' + (side * b.w * .44 * K).toFixed(1) + 'px,' + (-(b.d + 3) * K).toFixed(1) + 'px) rotate(' + (side * 34) + 'deg) scale(.94)';
+}
+/* нижний край закрытой крышки по середине, в тех же единицах, что и рисунок коробки */
+function lidBottom(b) {
+  if (b.toy) return b.model === 'gong' ? b.size * .09 : -b.size * .25 + 1;
+  var y = -b.h + Math.max(14, b.h * .27);
+  return b.type === 1 ? y - 2 + b.d * .46 + 1 : y;
 }
 /* крышка откинута совсем назад и вбок, чтобы изнутри можно было выскочить */
 function wildPose(b) {
@@ -967,27 +1040,70 @@ function shake(i) {
   h.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(3px)' }, { transform: 'translateX(0)' }], { duration: 420 });
 }
 function setBox(i, state, label) {
-  var b = boxes[i];
-  b.el.classList.toggle('open', state === 'past' || state === 'opened');
+  var b = boxes[i], open = state === 'opened'; /* открыта только та коробка, чей подарок забран */
+  b.el.classList.toggle('open', open);
   b.el.classList.toggle('today', state === 'today');
   b.el.classList.remove('waiting');
   b.el.setAttribute('aria-label', label);
-  b.open = state === 'past' || state === 'opened';
-  b.lid.style.transform = b.open ? openPose(b) : '';
+  b.open = open;
+  b.lid.style.transform = open ? openPose(b) : '';
 }
 function openBox(i, label) {
   var b = boxes[i];
+  haunt(i, false);
   setBox(i, 'opened', label);
   if (!RM && b.lid.animate) b.lid.animate([{ transform: 'none' }, { transform: 'translate(0,' + (-64 * K) + 'px) rotate(-13deg)', offset: .4 }, { transform: openPose(b) }], { duration: 750, easing: 'cubic-bezier(.2,.7,.3,1)' });
   burst(b.x, b.y - b.h, 18); ripple(b.x, b.y - b.h, 20);
 }
 function popLid(i, on) { /* на время пришельца коробка поверх всего */
   var b = boxes[i];
+  calm(i);
+  b.popping = on;
   b.slot.style.zIndex = on ? 8 : '';
   b.lid.style.transform = on ? wildPose(b) : (b.open ? openPose(b) : '');
 }
 function closeLid(i) { var b = boxes[i]; b.lid.style.transform = b.open ? openPose(b) : ''; } /* коробка остаётся поверх соседей */
 function waiting(i) { boxes[i].el.classList.add('waiting'); shake(i); }
+
+/* ---------- чудик подглядывает: коробка трясётся, крышка приподнимается на щёлочку и захлопывается ---------- */
+var PEEK_MS = 1000;
+function peeking() { return boxes.filter(function (b) { return b.peeks && b.peeks[0].playState === 'running'; }).length; }
+function calm(i) {
+  var b = boxes[i];
+  if (b.peeks) b.peeks.forEach(function (a) { a.cancel(); });
+  b.peeks = null;
+}
+function peek(i) {
+  var b = boxes[i];
+  if (RM || b.open || b.popping || document.hidden || !b.lid.animate) return false;
+  calm(i);
+  var side = b.x < CX ? -1 : 1, eyes = b.peek.firstChild;
+  function lid(offset, dy, a) { return { offset: offset, transform: 'translate(0px,' + dy.toFixed(1) + 'px) rotate(' + a + 'deg)' }; }
+  function jolt(offset, a) { return { offset: offset, transform: 'rotate(' + a + 'deg)' }; }
+  function show(offset, o) { return { offset: offset, opacity: o }; }
+  function blink(offset, v) { return { offset: offset, transform: 'scaleY(' + v + ')' }; }
+  var t = { duration: PEEK_MS };
+  b.peeks = [
+    b.hop.animate([jolt(0, 0), jolt(.05, -4), jolt(.1, 4), jolt(.15, -3), jolt(.2, 0), jolt(.76, 0), jolt(.82, 2.5), jolt(.9, -1.5), jolt(.96, 0), jolt(1, 0)], t),
+    b.lid.animate([lid(0, 0, 0), lid(.17, 0, 0), lid(.29, -b.gap, side * 2.5), lid(.7, -b.gap, side * 2.5), lid(.78, 0, 0), lid(.85, -2, 0), lid(.92, 0, 0), lid(1, 0, 0)], t),
+    b.peek.animate([show(0, 0), show(.22, 0), show(.28, 1), show(.71, 1), show(.76, 0), show(1, 0)], t),
+    eyes.animate([blink(0, 1), blink(.47, 1), blink(.53, .1), blink(.59, 1), blink(1, 1)], t)
+  ];
+  return true;
+}
+function haunt(i, on) { /* паузы 4-10 с, у каждой коробки свои; одновременно подглядывает только один */
+  var b = boxes[i];
+  b.el.classList.toggle('haunted', on);
+  if (!on) { clearTimeout(b.timer); b.timer = 0; calm(i); return; }
+  if (RM || b.timer) return;
+  function next(ms) {
+    b.timer = setTimeout(function () {
+      if (peeking()) { next(rnd(600, 2500)); return; } /* занято: чуть позже */
+      peek(i); next(PEEK_MS + rnd(4000, 10000));
+    }, ms);
+  }
+  next(rnd(1500, 9000));
+}
 
 /* ---------- сборка ---------- */
 function init(hostEl, o) {
@@ -1013,6 +1129,11 @@ function init(hostEl, o) {
     twinkles.push({ el: t, x: p[0], y: p[1], r: 9 + (n % 3) * 4 });
   });
   makeFlames();
+  star = el('button', 'star', rig); star.type = 'button'; star.setAttribute('aria-label', o.starLabel || 'Star');
+  starGlow = el('i', 'star-glow', star);
+  starC = el('canvas', 'star-body', star);
+  starSparks = [0, 1, 2].map(function () { return el('i', 'star-spark', star); });
+  starFlash = el('i', 'star-flash', star);
   /* сначала коробки (порядок клавиатуры), потом игрушки */
   for (var i = 0; i < 18; i++) {
     var spec = boxSpec(i);
@@ -1021,7 +1142,9 @@ function init(hostEl, o) {
     if (spec.toy) spec.el.setAttribute('data-model', spec.model);
     var hop = el('span', 'hop', spec.el), bx = el('span', 'bx', hop);
     spec.hop = hop;
-    spec.body = el('canvas', 'body', bx); spec.lid = el('canvas', 'lid', bx);
+    spec.body = el('canvas', 'body', bx);
+    spec.peek = el('i', 'peek', bx); var eyes = el('span', 'eyes', spec.peek); el('b', '', eyes); el('b', '', eyes);
+    spec.lid = el('canvas', 'lid', bx);
     spec.sparks = [0, 1, 2].map(function (n) { var sp = el('i', 'spark', spec.el); sp.style.animationDelay = (n * .8) + 's'; return sp; });
     spec.open = false;
     boxes.push(spec);
@@ -1040,7 +1163,7 @@ function layout(k, dpr, isNarrow) {
   K = k; RES = res;
   stage.style.width = (W * K) + 'px'; stage.style.height = (H * K) + 'px';
   rig.style.transformOrigin = (CX * K) + 'px ' + (PIVOT_Y * K) + 'px';
-  drawBack(); drawTree(); drawLights();
+  drawBack(); drawTree(); drawLights(); layoutStar();
   tetherG = setCanvas(tetherC, 0, 0, W, H);
   boxes.forEach(drawBox);
   orns.forEach(drawOrn);
@@ -1059,7 +1182,7 @@ function layout(k, dpr, isNarrow) {
 window.Station = {
   init: init, layout: layout, update: update, fire: fire,
   setBox: setBox, openBox: openBox, popLid: popLid, closeLid: closeLid, shake: shake, waiting: waiting,
-  burst: burst, ripple: ripple, tag: tag, swing: swing, pulse: pulse,
+  burst: burst, ripple: ripple, tag: tag, swing: swing, pulse: pulse, haunt: haunt, peek: peek, calm: calm, starWave: starWave,
   rig: function () { return rig; },
   box: function (i) { var b = boxes[i]; return { el: b.el, x: b.x, y: b.y, top: b.y - b.h - b.d }; },
   orn: function (i) { var o = orns[i]; return { el: o.el, x: o.x, y: o.y, d: o.d, egg: o.egg }; },

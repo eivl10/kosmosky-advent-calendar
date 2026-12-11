@@ -66,6 +66,7 @@ TEXT: {
   musicOn:     'Music on',
   musicOff:    'Music off',
   musicAria:   'Music',
+  starLabel:   'Tree star',
   dateFmt:     '{m} {d}',
   alienAgain:  'Someone was in there! Tap again',
   alienFlash:  'You saw nothing',

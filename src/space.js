@@ -275,6 +275,7 @@
       sky = buildSky();
       api.stats.skyMs = Math.round(performance.now() - t0);
       buildTwinkles();
+      satSprite = buildSatellite(D);
       builtW = W; builtH = H;
       api.stats.initMs = Math.round(performance.now() - t0);
     }
@@ -321,23 +322,59 @@
     ctx.globalAlpha = 1;
   }
 
+  // спутник связи: золотистый корпус, две панели в клетку на штангах, тарелка, штырь с огнём
+  var SAT_W = 40, SAT_H = 24, satSprite = null;
+  function buildSatellite(d) {
+    var c = layer(SAT_W * d, SAT_H * d), g = c.getContext('2d');
+    g.scale(d, d); g.translate(SAT_W / 2, SAT_H / 2);
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    function down(y0, y1, a, b) {          // свет сверху
+      var gr = g.createLinearGradient(0, y0, 0, y1);
+      gr.addColorStop(0, a); gr.addColorStop(1, b);
+      return gr;
+    }
+    function line(x0, y0, x1, y1, color, w) {
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1);
+      g.strokeStyle = color; g.lineWidth = w; g.stroke();
+    }
+    line(-8, 1, 8, 1, '#aab4cc', 1.2);                       // штанги панелей
+    [-19, 7].forEach(function (x) {                          // солнечные панели
+      g.fillStyle = down(-4, 6, '#6fa0ec', '#1c2f6b');
+      g.fillRect(x, -4, 12, 10);
+      g.strokeStyle = '#d3dcf0'; g.lineWidth = 0.8; g.strokeRect(x, -4, 12, 10);
+      for (var k = 1; k < 4; k++) line(x + k * 3, -4, x + k * 3, 6, '#c3d2f2', 0.5);
+      line(x, 1, x + 12, 1, '#c3d2f2', 0.6);
+    });
+    g.fillStyle = down(-4, 7, '#ffe7a6', '#8d6425');        // корпус в золотистой плёнке
+    g.fillRect(-5, -4, 10, 11);
+    g.fillStyle = '#fff3cd';                                 // верхняя грань
+    g.beginPath(); g.moveTo(-5, -4); g.lineTo(-3, -6); g.lineTo(7, -6); g.lineTo(5, -4); g.closePath(); g.fill();
+    g.fillStyle = '#6d4c1c';                                 // боковая грань в тени
+    g.beginPath(); g.moveTo(5, -4); g.lineTo(7, -6); g.lineTo(7, 5); g.lineTo(5, 7); g.closePath(); g.fill();
+    line(-5, 0, 5, -1.5, '#a97c30', 0.6); line(-5, 4, 5, 3, '#a97c30', 0.6);
+    line(-2, -5, -2, -10, '#dfe6f6', 0.9);                   // штырь антенны
+    g.fillStyle = '#eef2fc';                                 // тарелка, смотрит вниз
+    g.beginPath(); g.moveTo(-5.5, 11); g.quadraticCurveTo(0, 3.5, 5.5, 11); g.closePath(); g.fill();
+    g.fillStyle = '#7f8aa6';
+    g.beginPath(); g.ellipse(0, 11, 5.5, 1.3, 0, 0, TAU); g.fill();
+    line(0, 7.5, 0, 6, '#aab4cc', 1);
+    line(0, 8, 0, 11.6, '#2b3248', 0.7);
+    return c;
+  }
+
   function drawSatellite(t, ox, oy) {
     var f = ((t + 7000) % 46000) / 30000;        // 30 с пролёт, 16 с пауза
-    if (f > 1) return;
+    if (f > 1 || !satSprite) return;
     var tall = H > W;
     var x0 = W * 1.04, y0 = H * (tall ? 0.47 : 0.44), x1 = W * (tall ? -0.04 : 0.40), y1 = H * (tall ? 0.27 : -0.04);
     var x = mix(x0, x1, f) + ox, y = mix(y0, y1, f) + oy;
+    var s = D * (tall ? 1.12 : 1.35);            // чтобы узнавались панели и тарелка
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(Math.atan2(y1 - y0, x1 - x0) + 0.5);
-    ctx.fillStyle = '#5c6f96';
-    ctx.fillRect(-8 * D, -1.6 * D, 5.5 * D, 3.2 * D);
-    ctx.fillRect(2.5 * D, -1.6 * D, 5.5 * D, 3.2 * D);
-    ctx.fillStyle = '#8f9bb5';
-    ctx.fillRect(-2.5 * D, -0.5 * D, 5 * D, D);
-    ctx.fillStyle = '#e9e4d6';
-    ctx.fillRect(-1.5 * D, -2 * D, 3 * D, 4 * D);
-    if (t % 1700 < 130) { ctx.fillStyle = '#ffffff'; ctx.fillRect(-D, -4.5 * D, 2 * D, 2 * D); }
+    ctx.rotate(-0.3 + 0.12 * Math.sin(t / 5000));
+    ctx.globalAlpha = 0.76;
+    ctx.drawImage(satSprite, -SAT_W / 2 * s, -SAT_H / 2 * s, SAT_W * s, SAT_H * s);
+    if (t % 1700 < 130) { ctx.globalAlpha = 1; ctx.fillStyle = '#ffffff'; ctx.fillRect(-3 * s, -11 * s, 2 * s, 2 * s); }
     ctx.restore();
   }
 
@@ -360,6 +397,6 @@
     if (!reduced) drawSatellite(tMs, -px * 13 * D, -py * 9 * D);
   }
 
-  var api = { init: init, resize: resize, frame: frame, stats: { initMs: 0 } };
+  var api = { init: init, resize: resize, frame: frame, satellite: buildSatellite, stats: { initMs: 0 } };
   window.Space = api;
 })();

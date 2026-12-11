@@ -1,7 +1,8 @@
 'use strict';
-// Приёмка и замеры версии 3: node v3/check.js [accept|shots|fps|aliens]   (без аргумента всё)
+// Приёмка и замеры версии 3: node v3/check.js [accept|rules|music|shots|fps|aliens]   (без аргумента всё)
 const fs = require('fs');
 const os = require('os');
+const http = require('http');
 const path = require('path');
 const { spawn } = require('child_process');
 const { pathToFileURL } = require('url');
@@ -110,11 +111,12 @@ async function accept() {
   await ev("document.getElementById('dClose').click()");
   ok('крышка осталась открытой', await ev(`document.querySelector('.box[data-slot="${slot}"]').classList.contains('open')`));
   await open(url('advent-ru.html', '?day=2026-12-20'), 1440, 900, { clear: false });
-  await ev("localStorage.setItem('kosmo-advent-alien','2026-12-20')");
-  slot = await todaySlot();
+  ok('после перезагрузки открыта только забранная коробка', JSON.stringify(await openSlots()) === JSON.stringify([slot]), JSON.stringify(await openSlots()));
   await clickBox(slot);
   await sleep(1100);
   ok('после перезагрузки пришелец не повторяется', (await dialogCode()) === 'KOSMO20');
+  await open(url('advent-ru.html', '?day=2026-12-21'), 1440, 900, { clear: false });
+  ok('21 декабря: забранная вчера открыта, остальные закрыты', JSON.stringify(await openSlots()) === JSON.stringify([slot]), JSON.stringify(await openSlots()));
 
   await open(url('advent-ru.html', '?day=2026-12-19'));
   await clickBox(await todaySlot());
@@ -148,6 +150,213 @@ async function accept() {
   await open(url('advent-ru.html', '?day=2026-12-20'), 1440, 900, { wait: 3500 });
   ok('reduced-motion: платформа не кренится', (await ev("Station.rig().style.transform")) === '');
   await send('Emulation.setEmulatedMedia', { features: [] });
+}
+
+const ORDER = '[9,3,17,0,12,5,7,14,1,10,4,16,2,13,8,6,15,11]';
+const SCALE = [196, 220, 233.08, 261.63, 293.66, 311.13, 349.23, 392, 440, 466.16, 523.25, 587.33, 622.25, 698.46, 783.99];
+const openSlots = () => ev("[...document.querySelectorAll('.box.open')].map(e=>e.dataset.slot)");
+const slotOfDay = (day) => ev(`${ORDER}.findIndex(g=>LANG.GIFTS[g].date==='2026-12-${day}')`);
+const mouse = (type, x, y, extra = {}) => send('Input.dispatchMouseEvent', { type, x, y, ...extra });
+async function realClick(selector) { // настоящее нажатие мышью: для браузера это жест пользователя
+  const p = typeof selector === 'string' ? await ev(`(()=>{const r=document.querySelector('${selector}').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()`) : selector;
+  await mouse('mouseMoved', p[0], p[1]);
+  await mouse('mousePressed', p[0], p[1], { button: 'left', clickCount: 1 });
+  await mouse('mouseReleased', p[0], p[1], { button: 'left', clickCount: 1 });
+}
+const calm = (on) => send('Emulation.setEmulatedMedia', { features: on ? [{ name: 'prefers-reduced-motion', value: 'reduce' }] : [] });
+// запись частот: первая доля каждой ноты стартует с частоты * 1.012
+const SPY = `window.__f=[];(()=>{const p=AudioParam.prototype,f=p.setValueAtTime;p.setValueAtTime=function(v,t){const i=${JSON.stringify(SCALE)}.findIndex(n=>Math.abs(v-n*1.012)<.05);if(i>=0)__f.push(i);return f.call(this,v,t)}})()`;
+const heard = (expr) => ev(`(()=>{__f.length=0;${expr};return __f.slice()})()`);
+
+async function rules() {
+  errors = [];
+  // 1. ёлка не реагирует на курсор и наклон телефона
+  await open(url('advent-ru.html', '?day=2026-12-20'));
+  await ev("window.__p=[];(()=>{const f=Space.frame;Space.frame=function(t,x,y){__p.push([x,y]);return f.apply(this,arguments)}})()");
+  for (const [x, y] of [[5, 5], [1430, 890], [5, 890], [1430, 5]]) { await mouse('mouseMoved', x, y); await sleep(250); }
+  await ev("window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:80,gamma:25}))");
+  await sleep(300);
+  const par = await ev('({n:__p.length,moved:__p.filter(a=>a[0]||a[1]).length})');
+  ok('курсор и гироскоп не сдвигают сцену', par.n > 5 && par.moved === 0, JSON.stringify(par));
+  await calm(true);
+  await open(url('advent-ru.html', '?day=2026-12-20'));
+  const RECTS = "JSON.stringify([Station.rig().style.transform,...[...document.querySelectorAll('.box .body,.box .lid,.orn,.star')].map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height]})])";
+  await mouse('mouseMoved', 5, 5);
+  const before = await ev(RECTS);
+  let moved = 0, hovered = 0;
+  for (const sel of ['.box[data-slot="3"]', '.box[data-slot="9"]', '.orn', '.star']) {
+    const p = await ev(`(()=>{const r=document.querySelector('${sel}').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*.6]})()`);
+    await mouse('mouseMoved', p[0], p[1]); await sleep(300);
+    hovered += await ev(`document.querySelector('${sel}').matches(':hover')`) ? 1 : 0;
+    if ((await ev(RECTS)) !== before) moved++;
+  }
+  ok('наведение мыши ничего на ели не двигает', moved === 0 && hovered === 4, `сдвигов ${moved}, под курсором ${hovered} из 4`);
+
+  // 5. пятнадцать нот соль минора
+  ok('звукоряд: 15 нот соль минора от G3 до G5', JSON.stringify(await ev('Advent.scale')) === JSON.stringify(SCALE));
+  const items = await ev("[...document.querySelectorAll('.box,.orn')].map(e=>{const r=e.getBoundingClientRect();return {n:+e.dataset.note,x:r.left+r.width/2,y:r.top+r.height/2,box:e.classList.contains('box')}})");
+  const distinct = new Set(items.filter((i) => i.box).map((i) => i.n));
+  ok('у открывающихся предметов 15 разных нот', distinct.size === 15, `разных ${distinct.size} на ${items.filter((i) => i.box).length}`);
+  const same = items.filter((a) => items.filter((b) => b !== a).sort((p, q) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(q.x - a.x, q.y - a.y)).slice(0, 2).some((b) => b.n === a.n));
+  ok('соседние предметы звучат по-разному', same.length === 0, `совпадений ${same.length}`);
+  await calm(false);
+  await open(url('advent-ru.html', '?day=2026-12-10'));
+  await ev("localStorage.setItem('kosmo-advent-music','0')");
+  await open(url('advent-ru.html', '?day=2026-12-10'), 1440, 900, { clear: false });
+  await ev(SPY);
+  const wrong = [], played = new Set();
+  const quiet = await ev(`[...Array(18).keys()].filter(i=>![15,17,20,23,26,29].includes(+LANG.GIFTS[${ORDER}[i]].date.slice(8)))`);
+  const targets = quiet.map((i) => `.box[data-slot="${i}"]`).concat([0, 1, 2, 3, 4, 5].map((i) => `.orn[data-orn="${i}"]`));
+  for (const sel of targets) {
+    const want = await ev(`+document.querySelector('${sel}').dataset.note`);
+    const got = await heard(`const e=document.querySelector('${sel}');e.click();e.click()`);
+    if (got.length !== 2 || got.some((g) => g !== want)) wrong.push(`${sel}: ждали ${want}, звучало ${got}`);
+    got.forEach((g) => played.add(g));
+  }
+  ok('нажатие звучит своей постоянной нотой', wrong.length === 0, wrong.slice(0, 3).join('; ') || `${targets.length} предметов, разных нот ${played.size}`);
+
+  // 2. всё закрыто, пока подарок не забран
+  for (const day of ['2026-12-10', '2026-12-14', '2026-12-20', '2027-01-05']) {
+    await open(url('advent-ru.html', '?day=' + day));
+    const c = await ev("({open:document.querySelectorAll('.box.open').length,lids:[...document.querySelectorAll('.box .lid')].filter(l=>l.style.transform||(!l.getAnimations().length&&getComputedStyle(l).transform!=='none')).length})"); // подглядывание чудика не в счёт
+    ok(`${day}: все крышки закрыты`, c.open === 0 && c.lids === 0, JSON.stringify(c));
+  }
+  await open(url('advent-ru.html', '?day=2026-12-20'));
+  const mark = await ev("(()=>{const b=document.querySelector('.box.today');return {text:b.textContent.trim(),glow:getComputedStyle(b.querySelector('.hop')).filter,spark:getComputedStyle(b.querySelector('.spark')).display,sway:getComputedStyle(b.querySelector('.bx')).animationName}})()");
+  ok('сегодняшняя: только искры и покачивание, без даты и свечения', mark.text === '' && mark.glow === 'none' && mark.spark === 'block' && mark.sway === 'wobble', JSON.stringify(mark));
+
+  // 3. чудик подглядывает только из коробок, где он сидит
+  await open(url('advent-ru.html', '?day=2026-12-14'));
+  const days = await ev(`[...document.querySelectorAll('.box.haunted')].map(e=>+LANG.GIFTS[${ORDER}[e.dataset.slot]].date.slice(8)).sort((a,b)=>a-b).join()`);
+  ok('шевелятся только коробки с чудиком', days === '15,17,20,23,26,29', days);
+  const auto = await ev(`new Promise(done=>{const seen=new Set(),other=[];let most=0;const t0=performance.now(),id=setInterval(()=>{let now=0;document.querySelectorAll('.box').forEach(b=>{if(+getComputedStyle(b.querySelector('.peek')).opacity>.5){now++;seen.add(b.dataset.slot);if(!b.classList.contains('haunted'))other.push(b.dataset.slot)}});most=Math.max(most,now);if(performance.now()-t0>11000){clearInterval(id);done({seen:seen.size,other:other.length,most})}},60)})`);
+  ok('за 11 с подглядывают сами и по одному', auto.seen >= 4 && auto.other === 0 && auto.most === 1, JSON.stringify(auto));
+  // 20 с наблюдения: сколько длятся глаза, сколько их разом и что остаётся в покое
+  const watch = await ev(`new Promise(done=>{const boxes=[...document.querySelectorAll('.box')],since=new Map(),t0=performance.now();let most=0,longest=0,quiet=0,n=0,dirty=0;
+    const id=setInterval(()=>{const t=performance.now();let now=0;boxes.forEach(b=>{const eye=b.querySelector('.peek'),lid=b.querySelector('.lid'),o=+getComputedStyle(eye).opacity;
+      if(o>0){now++;if(!since.has(b))since.set(b,t)}else if(since.has(b)){longest=Math.max(longest,t-since.get(b));since.delete(b)}
+      if(!lid.getAnimations().length&&(o>0||getComputedStyle(lid).transform!=='none'))dirty++});
+      most=Math.max(most,now);n++;if(!now)quiet++;if(t-t0>20000){clearInterval(id);done({most,longest:Math.round(longest),quiet:Math.round(quiet/n*100),dirty})}},40)})`);
+  ok('глаза не дольше 1 с, не больше одного разом, в покое щелей нет', watch.most === 1 && watch.longest > 200 && watch.longest <= 1000 && watch.dirty === 0 && watch.quiet >= 50, `разом ${watch.most}, дольше всего ${watch.longest} мс, без глаз ${watch.quiet}% времени, в покое со щелью ${watch.dirty}`);
+  const s15 = await slotOfDay(15);
+  const pk = await ev(`new Promise(done=>{const b=document.querySelector('.box[data-slot="${s15}"]'),lid=b.querySelector('.lid'),eye=b.querySelector('.peek'),y=()=>{const m=getComputedStyle(lid).transform;return m==='none'?0:new DOMMatrix(m).m42},o=()=>+getComputedStyle(eye).opacity;
+    document.querySelectorAll('.box').forEach(x=>Station.haunt(+x.dataset.slot,false));Station.peek(${s15});setTimeout(()=>{const mid={y:y(),o:o()};setTimeout(()=>done({mid,end:{y:y(),o:o()}}),800)},500)})`);
+  ok('крышка приподнялась на щёлочку, глаза видны, потом захлопнулась', pk.mid.y <= -4 && pk.mid.o > .9 && Math.abs(pk.end.y) < .5 && pk.end.o === 0, JSON.stringify(pk));
+  await open(url('advent-ru.html', '?day=2026-12-20'));
+  const s20 = await slotOfDay(20);
+  await clickBox(s20);
+  await sleep(2800);
+  ok('чудик выскочил: сегодняшняя коробка больше не подглядывает', await ev(`!document.querySelector('.box[data-slot="${s20}"]').classList.contains('haunted')`));
+  await calm(true);
+  await open(url('advent-ru.html', '?day=2026-12-14'));
+  ok('reduced-motion: коробки не подглядывают', await ev(`Station.peek(${await slotOfDay(15)}) === false`));
+  await calm(false);
+
+  // 4. звезда
+  for (const [w, h] of [[1440, 900], [360, 740]]) {
+    await open(url('advent-ru.html', '?day=2026-12-20'), w, h);
+    const st = await ev(`(()=>{const s=document.querySelector('.star').getBoundingClientRect();const hit=[...document.querySelectorAll('.box,.orn')].filter(e=>{const r=e.getBoundingClientRect();return r.left<s.right&&r.right>s.left&&r.top<s.bottom&&r.bottom>s.top}).length;
+      return {w:Math.round(s.width),hit,top:document.elementFromPoint(s.left+s.width/2,s.top+s.height/2).className}})()`);
+    ok(`${w}x${h}: звезда нажимается и не накрывает подарки`, st.w >= 40 && st.hit === 0 && st.top === 'star', JSON.stringify(st));
+  }
+  await ev(SPY);
+  const arp = await heard("document.querySelector('.star').click()");
+  ok('звезда: арпеджио', arp.length >= 6, arp.join());
+  await sleep(500);
+  ok('звезда: волна расходится', (await ev("document.querySelectorAll('.fx').length")) >= 3);
+  ok('правила без ошибок в консоли', errors.length === 0, errors.join(' | '));
+}
+
+// 6. фоновая музыка: по http, потому что с file:// YouTube не встраивается
+async function music() {
+  const srv = http.createServer((q, res) => {
+    fs.readFile(path.join(ROOT, 'mockup', path.basename(new URL(q.url, 'http://x').pathname)), (e, d) => {
+      res.writeHead(e ? 404 : 200, { 'content-type': 'text/html; charset=utf-8' });
+      res.end(e ? '' : d);
+    });
+  });
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const page = `http://localhost:${srv.address().port}/advent-ru.html?day=2026-12-20`;
+  const state = () => ev('Advent.music()');
+  const until = async (key, ms = 20000) => { for (let t = 0; t < ms; t += 250) { if ((await state())[key]) return true; await sleep(250); } return false; };
+  const stored = () => ev("localStorage.getItem('kosmo-advent-music')");
+  try {
+    await open(page);
+    const m0 = await state();
+    ok('музыка: ролик Космоскай, до касания тишина', m0.youtube && m0.id === 'waa9jgYRH3Y' && !m0.on && !m0.playing, JSON.stringify(m0));
+    const ready = await until('ready');
+    if (!ready) console.log('пропущено: плеер YouTube не загрузился, воспроизведение не проверено');
+    await realClick([20, 600]);
+    ok('музыка: первое нажатие по странице включает', (await state()).on);
+    if (ready) ok('музыка: ролик заиграл, своя мелодия молчит', await until('playing') && !(await state()).melody, JSON.stringify(await state()));
+    await ev(SPY);
+    ok('ноты предметов звучат и при музыке с YouTube', (await heard("document.querySelector('.orn').click()")).length === 1);
+    await realClick('#music');
+    await sleep(800);
+    const off = await state();
+    ok('музыка: кнопка выключает, выбор записан', !off.on && !off.playing && (await stored()) === '0', JSON.stringify(off));
+    await open(page, 1440, 900, { clear: false });
+    await until('ready');
+    await realClick([20, 600]);
+    await sleep(800);
+    ok('музыка: выключенная сама не включается после перезагрузки', !(await state()).on && !(await state()).playing);
+    await realClick('#music');
+    ok('музыка: кнопка включает обратно', (await state()).on && (await stored()) === '1');
+    if (ready) ok('музыка: после кнопки ролик играет', await until('playing'));
+    await open(page);
+    await until('ready');
+    await realClick('#music');
+    ok('музыка: первое нажатие сразу по кнопке включает, а не выключает', (await state()).on);
+    await noYoutube(page, state);
+  } finally {
+    srv.closeAllConnections();
+    srv.close();
+  }
+}
+
+// YouTube не открывается или не запускает ролик: играет своя мелодия
+async function noYoutube(page, state) {
+  // подставной плеер: готов, но сам не играет; события вызывает проверка
+  const FAKE = `window.YT={Player:function(id,o){window.__yt={o,calls:[]};const p=__yt.p={playVideo(){__yt.calls.push('play')},pauseVideo(){__yt.calls.push('pause')},setVolume(){},seekTo(){},getIframe(){return {}}};setTimeout(()=>o.events.onReady({target:p}),0);return p}};onYouTubeIframeAPIReady()`;
+  const click = async () => { await open(page); await ev(SPY); };
+  await send('Network.enable');
+  await send('Network.setBlockedURLs', { urls: ['*youtube.com*', '*youtube-nocookie.com*', '*googlevideo.com*'] });
+  try {
+    await click();
+    await realClick([20, 600]);
+    await sleep(2500);
+    ok('YouTube закрыт: первые секунды ждём ролик', (await state()).on && !(await state()).melody);
+    await sleep(2500);
+    const f = await state();
+    ok('YouTube закрыт: через 4 с играет своя мелодия', f.melody && !f.playing && (await ev('__f.length')) > 0, JSON.stringify(f));
+    await realClick('#music');
+    await sleep(500);
+    const n = await ev('__f.length');
+    await sleep(1500);
+    ok('кнопка выключает свою мелодию', !(await state()).on && !(await state()).melody && (await ev('__f.length')) === n);
+    await realClick('#music');
+    await sleep(4500);
+    ok('кнопка снова включает: мелодия вернулась', (await state()).on && (await state()).melody);
+
+    await click();
+    await ev(FAKE);
+    await realClick([20, 600]);
+    await sleep(4600);
+    ok('ролик не начался за 4 с: играет мелодия', (await state()).melody && (await ev("__yt.calls.includes('play')")));
+    await ev('__yt.o.events.onStateChange({data:1,target:__yt.p})');
+    const late = await state();
+    ok('ролик всё же заиграл: мелодия замолкает', late.on && late.playing && !late.melody, JSON.stringify(late));
+    await realClick('#music');
+    ok('кнопка выключает и ролик', !(await state()).on && !(await state()).melody && (await ev("__yt.calls.includes('pause')")));
+
+    await click();
+    await ev(FAKE);
+    await realClick([20, 600]);
+    await ev('__yt.o.events.onError({data:150})');
+    ok('ошибка ролика: мелодия сразу', (await state()).melody);
+  } finally {
+    await send('Network.setBlockedURLs', { urls: [] });
+  }
 }
 
 async function shots() {
@@ -240,6 +449,8 @@ async function aliens() {
     await send('Runtime.enable');
     const mode = process.argv[2];
     if (!mode || mode === 'accept') await accept();
+    if (!mode || mode === 'rules') await rules();
+    if (!mode || mode === 'music') await music();
     if (!mode || mode === 'shots') await shots();
     if (!mode || mode === 'fps') await fps();
     if (!mode || mode === 'aliens') await aliens();
